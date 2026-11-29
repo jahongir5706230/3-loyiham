@@ -1,1621 +1,2371 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UZ FOOTBALL</title>
+<title>UZ FOOTBALL — Umumiy Baza (Firebase)</title>
 
 <style>
+:root {
+  --bg: #eef2f6;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --primary: #0f2942;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --emerald: #059669;
+  --emerald-bg: #d1fae5;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --radius: 14px;
+}
+
 * {
- margin:0;
- padding:0;
- box-sizing:border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
- font-family:Arial,sans-serif;
- background:#f1f4f8;
- color:#222;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
 }
 
 header {
- background:#102b50;
- color:white;
- padding:28px;
- text-align:center;
+  background: linear-gradient(135deg, #0b1f33 0%, #0f2942 55%, #064e3b 100%);
+  color: #ffffff;
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: 0 4px 18px rgba(11, 31, 51, 0.25);
 }
 
 header h1 {
- font-size:32px;
+  font-size: 32px;
 }
 
 header p {
- margin-top:10px;
- color:#d6e3f2;
+  margin-top: 8px;
+  color: #d1fae5;
+  font-size: 14px;
+}
+
+.db-badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fde68a;
 }
 
 nav {
- background:#174477;
- display:flex;
- justify-content:center;
- flex-wrap:wrap;
- gap:8px;
- padding:12px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 
 button {
- cursor:pointer;
- border:0;
- border-radius:7px;
- padding:11px 16px;
- font-size:14px;
+  cursor: pointer;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
 }
 
 nav button {
- background:transparent;
- color:white;
+  background: #f1f5f9;
+  color: var(--primary);
 }
 
 nav button.active,
 nav button:hover {
- background:#f0a500;
- color:#111;
+  background: var(--accent);
+  color: #0f172a;
 }
 
 .container {
- max-width:1200px;
- margin:auto;
- padding:20px;
+  max-width: 1160px;
+  margin: auto;
+  padding: 22px 18px;
 }
 
 .hero {
- background:linear-gradient(120deg,#102b50,#17619c);
- color:white;
- padding:28px;
- border-radius:14px;
- margin-bottom:22px;
+  background: linear-gradient(125deg, #0f2942 0%, #065f46 100%);
+  color: #ffffff;
+  padding: 26px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
 }
 
 .hero h2 {
- margin-bottom:10px;
-}
-
-.hero p {
- line-height:1.6;
+  margin-bottom: 8px;
 }
 
 .stats {
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
- gap:15px;
- margin:20px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
 }
 
 .stat {
- background:white;
- padding:20px;
- border-radius:10px;
- text-align:center;
- box-shadow:0 3px 12px #00000010;
+  background: var(--surface);
+  padding: 18px;
+  border-radius: var(--radius);
+  text-align: center;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--emerald);
 }
 
 .stat strong {
- display:block;
- font-size:27px;
- color:#174477;
- margin-bottom:7px;
+  display: block;
+  font-size: 28px;
+  color: var(--primary);
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .section {
- background:white;
- padding:20px;
- border-radius:12px;
- margin-bottom:20px;
- box-shadow:0 3px 12px #00000010;
+  background: var(--surface);
+  padding: 22px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
 }
 
 .section h2 {
- color:#102b50;
- margin-bottom:17px;
+  color: var(--primary);
+  margin-bottom: 16px;
 }
 
 .filters {
- display:flex;
- flex-wrap:wrap;
- gap:8px;
- margin-bottom:18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .filters button {
- background:#e8edf4;
- color:#174477;
+  background: #f1f5f9;
+  color: var(--primary);
 }
 
 .filters button.active {
- background:#174477;
- color:white;
+  background: var(--primary);
+  color: #ffffff;
 }
 
 .match-card {
- border:1px solid #e0e5eb;
- border-radius:11px;
- padding:17px;
- margin-bottom:13px;
- background:#fafbfd;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--emerald);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  background: var(--surface-soft);
 }
 
 .match-top {
- display:flex;
- justify-content:space-between;
- gap:10px;
- flex-wrap:wrap;
- color:#e69b00;
- font-size:13px;
- font-weight:bold;
- margin-bottom:15px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 14px;
 }
 
 .teams {
- display:grid;
- grid-template-columns:1fr auto 1fr;
- align-items:center;
- gap:12px;
- text-align:center;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
 }
 
 .team {
- font-weight:bold;
- color:#102b50;
- font-size:16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--primary);
 }
 
-.score {
- font-size:21px;
- font-weight:bold;
- color:#e69b00;
-}
-
-.match-info {
- font-size:13px;
- color:#666;
- line-height:1.8;
- margin-top:14px;
-}
-
-.status {
- display:inline-block;
- margin-top:9px;
- padding:5px 10px;
- border-radius:5px;
- background:#e5f5e9;
- color:#16833b;
- font-size:12px;
-}
-
-.live {
- background:#ffe6e6;
- color:#d11;
-}
-
-.input {
- padding:11px;
- border:1px solid #ccd3dc;
- border-radius:7px;
- width:100%;
- margin:6px 0;
- font-size:15px;
-}
-
-.score-input {
- width:65px;
- text-align:center;
- padding:11px;
- border:1px solid #ccc;
- border-radius:6px;
-}
-
-.btn {
- background:#174477;
- color:white;
- margin:4px;
-}
-
-.gold {
- background:#f0a500;
- color:#111;
-}
-
-.red {
- background:#c0392b;
- color:white;
-}
-
-.prediction-card {
- background:#fafbfd;
- border:1px solid #ddd;
- border-radius:10px;
- padding:16px;
- margin-bottom:13px;
-}
-
-.profile {
- background:#eaf2ff;
- padding:15px;
- border-radius:9px;
- margin-bottom:15px;
- color:#174477;
-}
-
-.table-wrap {
- overflow-x:auto;
-}
-
-table {
- width:100%;
- border-collapse:collapse;
- min-width:300px;
-}
-
-th,td {
- padding:13px;
- text-align:center;
- border-bottom:1px solid #ddd;
-}
-
-th {
- background:#102b50;
- color:white;
-}
-
-tr:nth-child(even) {
- background:#f1f4f8;
-}
-
-.admin {
- background:#fff8e6;
- padding:17px;
- border-radius:10px;
- border:1px solid #f0d38a;
- margin-top:15px;
-}
-
-.note {
- font-size:13px;
- color:#777;
- line-height:1.6;
- margin-bottom:12px;
-}
-
-.hidden {
- display:none!important;
-}
-
-footer {
- background:#102b50;
- color:white;
- text-align:center;
- padding:25px;
- margin-top:35px;
-}
-
-footer p {
- margin-top:8px;
-}
-
-@media(max-width:600px) {
- header h1 {
-  font-size:26px;
- }
-
- .container {
-  padding:12px;
- }
-
- .section {
-  padding:13px;
- }
-
- .team {
-  font-size:13px;
- }
-
- .score {
-  font-size:18px;
- }
-}
- 
 .team-logo {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-    display: block;
-    margin: 0 auto 8px;
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  background: #fff;
+  padding: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
 }
 
 .team-flag {
-    width: 48px;
-    height: 32px;
-    object-fit: cover;
-    display: block;
-    margin: 0 auto 8px;
-    border-radius: 5px;
+  width: 54px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
 }
 
-.team {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
+.team-badge {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1e3a8a, #047857);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
 }
 
 .score {
-    color: #16833b;
-    font-size: 23px;
-    font-weight: bold;
+  background: #ffffff;
+  border: 2px solid #a7f3d0;
+  color: var(--emerald);
+  font-size: 22px;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 10px;
+  min-width: 84px;
 }
+
+.match-info {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+
+.status {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status.live {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.status.upcoming {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.input {
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  width: 100%;
+  margin: 6px 0;
+  font-size: 14px;
+  background: #ffffff;
+}
+
+.score-input {
+  width: 72px;
+  text-align: center;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.btn { background: var(--primary); color: #fff; margin: 4px 4px 4px 0; }
+.gold { background: var(--accent); color: #0f172a; }
+.emerald-btn { background: var(--emerald); color: #fff; }
+.red { background: var(--danger); color: #fff; }
 
 .prediction-card {
-    border-left: 5px solid #c0392b;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
 }
 
+.prediction-card.done {
+  border-left-color: var(--emerald);
+}
+
+.profile {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 340px; }
+th, td { padding: 13px; text-align: center; border-bottom: 1px solid var(--border); }
+th { background: var(--primary); color: #fff; }
+tr:nth-child(even) { background: #f8fafc; }
+
+.admin {
+  background: #fffbeb;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #fde68a;
+  margin-top: 16px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.note { font-size: 13px; color: var(--muted); margin: 8px 0 10px; }
+.hidden { display: none !important; }
+
+footer {
+  background: #0b1f33;
+  color: #e2e8f0;
+  text-align: center;
+  padding: 24px 16px;
+  margin-top: 40px;
+}
 </style>
 </head>
 <body>
 
 <header>
-<h1>⚽ UZ FOOTBALL</h1>
-<p>Klublar va terma jamoalar futbol olami</p>
+  <h1>⚽ UZ FOOTBALL</h1>
+  <p>Klublar va terma jamoalar futbol olami • Umumiy real-time baza</p>
+  <div id="dbStatusBadge" class="db-badge">🔄 Baza ulanmoqda...</div>
 </header>
 
 <nav>
-<button class="active" onclick="openTab('home',this)">Bosh sahifa</button>
-<button onclick="openTab('calendar',this)">O'yinlar taqvimi</button>
-<button onclick="openTab('predict',this)">Tahmin</button>
-<button onclick="openTab('ranking',this)">Reyting</button>
-<button onclick="openTab('admin',this)">Admin</button>
+  <button class="active" onclick="openTab('home', this)">Bosh sahifa</button>
+  <button onclick="openTab('calendar', this)">O'yinlar taqvimi</button>
+  <button onclick="openTab('predict', this)">Tahmin</button>
+  <button onclick="openTab('ranking', this)">Reyting</button>
+  <button onclick="openTab('admin', this)">Admin</button>
 </nav>
 
 <main class="container">
 
-<div id="home" class="tab">
+  <div id="home" class="tab">
+    <div class="hero">
+      <h2>Futbol olamiga xush kelibsiz!</h2>
+      <p>Admin panelga kiritilgan o'yinlar va natijalar umumiy bazada saqlanadi va barcha foydalanuvchilarga darhol ko'rinadi.</p>
+    </div>
 
-<div class="hero">
-<h2>Futbol olamiga xush kelibsiz!</h2>
-<p>O'zbekiston va dunyo klublari, milliy terma jamoalar, o'yinlar taqvimi va natijalarni kuzating. Hisobni taxmin qiling va reytingda birinchi o'rinni egallang!</p>
-</div>
+    <div class="stats">
+      <div class="stat"><strong id="totalMatches">0</strong><span>O'yinlar</span></div>
+      <div class="stat"><strong id="totalUsers">0</strong><span>Foydalanuvchilar</span></div>
+      <div class="stat"><strong id="totalPredictions">0</strong><span>Bashoratlar</span></div>
+      <div class="stat"><strong id="finishedMatches">0</strong><span>Yakunlangan</span></div>
+    </div>
 
-<div class="stats">
-<div class="stat">
-<strong id="totalMatches">0</strong>
-O'yinlar
-</div>
+    <div class="section">
+      <h2>📅 Yaqin va jonli uchrashuvlar</h2>
+      <div id="homeMatches"></div>
+      <button class="btn" onclick="goCalendar()">Barcha o'yinlarni ko'rish</button>
+    </div>
+  </div>
 
-<div class="stat">
-<strong id="totalUsers">0</strong>
-Foydalanuvchilar
-</div>
+  <div id="calendar" class="tab hidden">
+    <div class="section">
+      <h2>🏆 Futbol taqvimi</h2>
+      <div class="filters">
+        <button class="active" onclick="setFilter('all', this)">Barchasi</button>
+        <button onclick="setFilter('club', this)">Klublar</button>
+        <button onclick="setFilter('national', this)">Terma jamoalar</button>
+      </div>
+      <div class="filters">
+        <button class="active" onclick="setStatusFilter('all', this)">Barcha holatlar</button>
+        <button onclick="setStatusFilter('upcoming', this)">Kutilmoqda</button>
+        <button onclick="setStatusFilter('live', this)">Jonli</button>
+        <button onclick="setStatusFilter('finished', this)">Yakunlangan</button>
+      </div>
+      <div id="calendarList"></div>
+    </div>
+  </div>
 
-<div class="stat">
-<strong id="totalPredictions">0</strong>
-Bashoratlar
-</div>
+  <div id="predict" class="tab hidden">
+    <div class="section">
+      <h2>🎯 Hisobni taxmin qiling</h2>
+      <p class="note">Aniq hisob: <strong>3 ochko</strong> • G'olibni topish: <strong>1 ochko</strong>. O'yin boshlanganda bashorat yopiladi!</p>
+      <div class="profile">
+        <label for="username"><strong>Foydalanuvchi ismi</strong></label>
+        <input id="username" class="input" maxlength="25" placeholder="Ismingizni kiriting...">
+        <button class="btn emerald-btn" onclick="loginUser()">Kirish / Ro'yxatdan o'tish</button>
+        <div id="profileInfo" style="margin-top:10px; font-weight:700;"></div>
+      </div>
+      <div id="predictionList"></div>
+    </div>
+  </div>
 
-<div class="stat">
-<strong id="finishedMatches">0</strong>
-Yakunlangan
-</div>
-</div>
+  <div id="ranking" class="tab hidden">
+    <div class="section">
+      <h2>🥇 Foydalanuvchilar reytingi</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>O'rin</th>
+              <th>Ism</th>
+              <th>Ochko</th>
+              <th>Bashoratlar</th>
+            </tr>
+          </thead>
+          <tbody id="rankingList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-<div class="section">
-<h2>📅 Yaqin uchrashuvlar</h2>
-<div id="homeMatches"></div>
-<button class="btn" onclick="goCalendar()">Barcha o'yinlar</button>
-</div>
+  <div id="admin" class="tab hidden">
+    <div class="section">
+      <h2>🔐 Administrator paneli</h2>
+      <p class="note">PIN kod: <strong>0904</strong> (yoki <strong>1234</strong>)</p>
+      <input id="adminPin" class="input" type="password" placeholder="Admin PIN kodini kiriting">
+      <button class="btn" onclick="adminLogin()">Admin sifatida kirish</button>
 
-</div>
+      <div id="adminPanel" class="hidden">
+        <div class="admin">
+          <h3>⚡ Avtomatik o'yin va hisob qo'shish</h3>
+          <div class="grid-2">
+            <select id="presetMatch" class="input">
+              <option value="0">Real Madrid vs Barcelona (Yakunlangan 2:1)</option>
+              <option value="1">Manchester City vs Arsenal (Kutilmoqda)</option>
+              <option value="2">O'zbekiston vs Argentina (Yakunlangan 1:2)</option>
+              <option value="3">Liverpool vs PSG (Jonli 1:1)</option>
+              <option value="4">Bayern Munich vs Manchester United (Kutilmoqda)</option>
+            </select>
+          </div>
+          <button class="btn emerald-btn" onclick="addAutoMatchAndScore()">⚡ Avtomatik qo'shish (o'yin + hisob)</button>
+          <button class="btn gold" onclick="addRandomMatch()">🎲 Tasodifiy o'yin qo'shish</button>
+          <button class="btn" onclick="restoreDefaultMatches()">♻️ Boshlang'ich o'yinlarni yuklash</button>
+        </div>
 
-<div id="calendar" class="tab hidden">
+        <div class="admin">
+          <h3>➕ Yangi uchrashuv qo'shish</h3>
+          <div class="grid-2">
+            <select id="matchType" class="input">
+              <option value="club">Klublar o'yini</option>
+              <option value="national">Terma jamoalar o'yini</option>
+            </select>
+            <select id="initialStatus" class="input">
+              <option value="upcoming">Kutilmoqda</option>
+              <option value="live">Jonli o'yin</option>
+              <option value="finished">Yakunlangan</option>
+            </select>
+            <input id="team1" class="input" placeholder="Birinchi jamoa">
+            <input id="team2" class="input" placeholder="Ikkinchi jamoa">
+            <input id="matchDate" class="input" type="date">
+            <input id="matchTime" class="input" type="time">
+            <input id="matchStadium" class="input" placeholder="Stadion">
+            <input id="matchChannel" class="input" placeholder="Telekanal">
+            <input id="initScore1" class="input" type="number" min="0" max="30" placeholder="1-jamoa hisobi">
+            <input id="initScore2" class="input" type="number" min="0" max="30" placeholder="2-jamoa hisobi">
+          </div>
+          <button class="btn gold" onclick="addMatch()">O'yinni qo'shish</button>
+        </div>
 
-<div class="section">
-<h2>🏆 Futbol taqvimi</h2>
+        <div class="admin">
+          <h3>⚽ O'yin natijasini kiritish</h3>
+          <select id="resultSelect" class="input"></select>
+          <div class="grid-2">
+            <input id="score1" class="input" type="number" min="0" max="30" placeholder="1-jamoa hisobi">
+            <input id="score2" class="input" type="number" min="0" max="30" placeholder="2-jamoa hisobi">
+          </div>
+          <select id="resultStatus" class="input">
+            <option value="finished">Yakunlangan</option>
+            <option value="live">Jonli o'yin</option>
+            <option value="upcoming">Kutilmoqda</option>
+          </select>
+          <button class="btn gold" onclick="saveResult()">Natijani saqlash</button>
+        </div>
 
-<div class="filters">
-<button class="active" onclick="setFilter('all',this)">Barchasi</button>
-<button onclick="setFilter('club',this)">Klublar</button>
-<button onclick="setFilter('national',this)">Terma jamoalar</button>
-</div>
+        <div class="admin">
+          <h3>📝 O'yin ma'lumotlarini o'zgartirish</h3>
+          <select id="editSelect" class="input"></select>
+          <div class="grid-2">
+            <input id="editChannel" class="input" placeholder="Yangi telekanal">
+            <input id="editTime" class="input" type="time">
+          </div>
+          <button class="btn" onclick="editMatch()">O'zgartirish</button>
+        </div>
 
-<div class="filters">
-<button class="active" onclick="setStatusFilter('all',this)">Barcha o'yinlar</button>
-<button onclick="setStatusFilter('upcoming',this)">Kutilmoqda</button>
-<button onclick="setStatusFilter('finished',this)">Yakunlangan</button>
-</div>
+        <div class="admin">
+          <h3>🗑 O'yinni o'chirish</h3>
+          <select id="deleteSelect" class="input"></select>
+          <button class="btn red" onclick="deleteMatch()">O'yinni o'chirish</button>
+        </div>
 
-<div id="calendarList"></div>
-</div>
-</div>
-
-<div id="predict" class="tab hidden">
-<div class="section">
-<h2>🎯 Hisobni taxmin qiling</h2>
-
-<p class="note">
-Aniq hisob uchun 3 ochko.
-G'olib jamoani to'g'ri topsangiz 1 ochko.
-</p>
-
-<div class="profile">
-<label>Foydalanuvchi ismi</label>
-<input id="username" class="input" maxlength="25" placeholder="Ismingiz">
-
-<button class="btn" onclick="loginUser()">Kirish / Ro'yxatdan o'tish</button>
-
-<div id="profileInfo" style="margin-top:10px"></div>
-</div>
-
-<div id="predictionList"></div>
-</div>
-</div>
-
-<div id="ranking" class="tab hidden">
-<div class="section">
-<h2>🥇 Foydalanuvchilar reytingi</h2>
-
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>O'rin</th>
-<th>Ism</th>
-<th>Ochko</th>
-<th>Bashorat</th>
-</tr>
-</thead>
-
-<tbody id="rankingList"></tbody>
-</table>
-</div>
-</div>
-</div>
-
-<div id="admin" class="tab hidden">
-<div class="section">
-<h2>🔐 Administrator paneli</h2>
-
-<p class="note">Demo PIN: 1234</p>
-
-<input id="adminPin" class="input" type="password" placeholder="Admin PIN kodi">
-
-<button class="btn" onclick="adminLogin()">Admin sifatida kirish</button>
-
-<div id="adminPanel" class="hidden">
-
-<div class="admin">
-<h3>➕ Yangi uchrashuv qo'shish</h3>
-
-<select id="matchType" class="input">
-<option value="club">Klublar o'yini</option>
-<option value="national">Terma jamoalar o'yini</option>
-</select>
-
-<input id="team1" class="input" placeholder="Birinchi jamoa">
-<input id="team2" class="input" placeholder="Ikkinchi jamoa">
-<input id="matchDate" class="input" type="date">
-<input id="matchTime" class="input" type="time">
-<input id="matchStadium" class="input" placeholder="Stadion">
-<input id="matchChannel" class="input" placeholder="Telekanal">
-
-<button class="btn gold" onclick="addMatch()">O'yinni qo'shish</button>
-</div>
-
-<div class="admin">
-<h3>⚽ O'yin natijasini kiritish</h3>
-
-<select id="resultSelect" class="input"></select>
-
-<input id="score1" class="input" type="number" min="0" max="30" placeholder="Birinchi jamoa hisobi">
-<input id="score2" class="input" type="number" min="0" max="30" placeholder="Ikkinchi jamoa hisobi">
-
-<select id="resultStatus" class="input">
-<option value="finished">Yakunlangan</option>
-<option value="live">Jonli o'yin</option>
-</select>
-
-<button class="btn gold" onclick="saveResult()">Natijani saqlash</button>
-</div>
-
-<div class="admin">
-<h3>📝 O'yin ma'lumotlarini o'zgartirish</h3>
-<select id="editSelect" class="input"></select>
-<input id="editChannel" class="input" placeholder="Yangi telekanal">
-<input id="editTime" class="input" type="time">
-<button class="btn" onclick="editMatch()">O'zgartirish</button>
-</div>
-
-<div class="admin">
-<h3>🗑 O'yinni o'chirish</h3>
-<select id="deleteSelect" class="input"></select>
-<button class="btn red" onclick="deleteMatch()">O'yinni o'chirish</button>
-</div>
-
-<div class="admin">
-<h3>📋 Barcha uchrashuvlar</h3>
-<div id="adminMatches"></div>
-</div>
-
-</div>
-</div>
-</div>
+        <div class="admin">
+          <h3>📋 Barcha uchrashuvlar</h3>
+          <div id="adminMatches"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
 </main>
 
 <footer>
-<h3>⚽ UZ FOOTBALL</h3>
-<p>© 2026 Barcha huquqlar himoyalangan</p>
+  <h3>⚽ UZ FOOTBALL</h3>
+  <p>© 2026 Barcha huquqlar himoyalangan</p>
 </footer>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-// FUTBOL O'YINLARI MA'LUMOTLARI
+// O'ZINGIZNING FIREBASE KONFIGURATSIYANGIZNI SHU YERGA QO'YING:
+const FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
 
-const defaultMatches = [];
+const hasRealFirebase =
+  FIREBASE_CONFIG.apiKey &&
+  !FIREBASE_CONFIG.apiKey.startsWith("YOUR_") &&
+  FIREBASE_CONFIG.databaseURL &&
+  !FIREBASE_CONFIG.databaseURL.includes("YOUR_PROJECT_ID");
 
+let dbRefRoot = null;
+const badgeEl = document.getElementById("dbStatusBadge");
 
-
-// MA'LUMOTLARNI SAQLASH
-
-function load(key,fallback){
-try{
-const value=localStorage.getItem(key);
-return value===null?fallback:JSON.parse(value);
-}catch(e){
-return fallback;
-}
-}
-
-let matches=load("uzf_matches",defaultMatches);
-
-let users=load("uzf_users",{});
-
-let predictions=load("uzf_predictions",{});
-
-let currentUser=localStorage.getItem("uzf_user")||"";
-
-let typeFilter="all";
-
-let statusFilter="all";
-
-function saveAll(){
-
-localStorage.setItem(
-"uzf_matches",
-JSON.stringify(matches)
-);
-
-localStorage.setItem(
-"uzf_users",
-JSON.stringify(users)
-);
-
-localStorage.setItem(
-"uzf_predictions",
-JSON.stringify(predictions)
-);
-
-localStorage.setItem(
-"uzf_user",
-currentUser
-);
-
+function getTodayDateStr() {
+  return new Date().toISOString().split("T")[0];
 }
 
-// SAHIFALAR O'RTASIDA O'TISH
-
-function openTab(id,button){
-
-document.querySelectorAll(".tab").forEach(x=>{
-x.classList.add("hidden");
-});
-
-document.getElementById(id).classList.remove("hidden");
-
-document.querySelectorAll("nav button").forEach(x=>{
-x.classList.remove("active");
-});
-
-button.classList.add("active");
-
-if(id==="calendar")showCalendar();
-
-if(id==="predict")showPredictions();
-
-if(id==="ranking")showRanking();
-
-if(id==="admin")refreshAdmin();
-
-if(id==="home")showHome();
-
+function getFutureDateStr(daysOffset = 2) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysOffset);
+  return d.toISOString().split("T")[0];
 }
 
-function goCalendar(){
+const presetLibrary = [
+  { type: "club", home: "Real Madrid", away: "Barcelona", date: getTodayDateStr(), time: "18:00", stadium: "Santiago Bernabeu", channel: "Sport TV", status: "finished", homeScore: 2, awayScore: 1 },
+  { type: "club", home: "Manchester City", away: "Arsenal", date: getFutureDateStr(2), time: "21:30", stadium: "Etihad Stadium", channel: "Zo'r TV", status: "upcoming", homeScore: null, awayScore: null },
+  { type: "national", home: "O'zbekiston", away: "Argentina", date: getTodayDateStr(), time: "17:00", stadium: "Bunyodkor stadioni", channel: "UzReport TV", status: "finished", homeScore: 1, awayScore: 2 },
+  { type: "club", home: "Liverpool", away: "PSG", date: getTodayDateStr(), time: "20:00", stadium: "Anfield", channel: "Setanta Sports", status: "live", homeScore: 1, awayScore: 1 },
+  { type: "club", home: "Bayern Munich", away: "Manchester United", date: getFutureDateStr(4), time: "22:00", stadium: "Allianz Arena", channel: "Sport TV", status: "upcoming", homeScore: null, awayScore: null }
+];
 
-const button=document.querySelectorAll("nav button")[1];
+function buildDefaultMatches() {
+  const now = Date.now();
+  return presetLibrary.map((item, idx) => ({ id: now + idx + 1, ...item }));
+}
 
-openTab("calendar",button);
+function loadLocal(key, fallback) {
+  try {
+    const val = localStorage.getItem(key);
+    return val === null ? fallback : JSON.parse(val);
+  } catch {
+    return fallback;
+  }
+}
 
+let matches = loadLocal("uzf_matches", null);
+if (!Array.isArray(matches) || matches.length === 0) matches = buildDefaultMatches();
+let users = loadLocal("uzf_users", {});
+let predictions = loadLocal("uzf_predictions", {});
+let currentUser = localStorage.getItem("uzf_user") || "";
+let typeFilter = "all";
+let statusFilter = "all";
+let isAdmin = false;
+
+function saveLocalOnly() {
+  localStorage.setItem("uzf_matches", JSON.stringify(matches));
+  localStorage.setItem("uzf_users", JSON.stringify(users));
+  localStorage.setItem("uzf_predictions", JSON.stringify(predictions));
+  localStorage.setItem("uzf_user", currentUser);
+}
+
+async function saveAll() {
+  saveLocalOnly();
+  if (dbRefRoot) {
+    try {
+      await set(dbRefRoot, {
+        matches: matches || [],
+        users: users || {},
+        predictions: predictions || {}
+      });
+    } catch (err) {
+      console.error("Firebase yozish xatosi:", err);
+    }
+  }
+}
+
+function initFirebase() {
+  if (!hasRealFirebase) {
+    badgeEl.textContent = "💾 Lokal rejim (Firebase kalitlarini kiritsangiz umumiy bo'ladi)";
+    return;
+  }
+  try {
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getDatabase(app);
+    dbRefRoot = ref(db, "uz_football_v1");
+    badgeEl.textContent = "🟢 Firebase Real-time Baza Ulangan";
+
+    onValue(dbRefRoot, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        matches = Array.isArray(data.matches) ? data.matches : [];
+        users = data.users && typeof data.users === "object" ? data.users : {};
+        predictions = data.predictions && typeof data.predictions === "object" ? data.predictions : {};
+        saveLocalOnly();
+        refreshAllViews();
+      } else {
+        saveAll();
+      }
+    });
+  } catch (err) {
+    console.error("Firebase ulanish xatosi:", err);
+    badgeEl.textContent = "⚠️ Firebase ulanish xatosi — Lokal rejim";
+  }
+}
+
+function openTab(id, button) {
+  document.querySelectorAll(".tab").forEach(x => x.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+  if (button) button.classList.add("active");
+  syncMatchStates();
+  if (id === "calendar") showCalendar();
+  if (id === "predict") showPredictions();
+  if (id === "ranking") showRanking();
+  if (id === "admin") refreshAdmin();
+  if (id === "home") showHome();
+}
+
+function goCalendar() {
+  openTab("calendar", document.querySelectorAll("nav button")[1]);
+}
+
+function normalizeKey(name = "") {
+  return name.trim().toLowerCase().replace(/['’`]/g, "'");
+}
+
+function getInitials(name = "") {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "FC";
+  if (parts.length === 1) return parts[0].slice(0, 3).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
 function getTeamImage(team, type) {
-    const img = document.createElement("img");
+  const key = normalizeKey(team);
+  const logos = {
+    "real madrid": "https://media.api-sports.io/football/teams/541.png",
+    "barcelona": "https://media.api-sports.io/football/teams/529.png",
+    "manchester city": "https://media.api-sports.io/football/teams/50.png",
+    "man city": "https://media.api-sports.io/football/teams/50.png",
+    "manchester united": "https://media.api-sports.io/football/teams/33.png",
+    "man utd": "https://media.api-sports.io/football/teams/33.png",
+    "liverpool": "https://media.api-sports.io/football/teams/40.png",
+    "arsenal": "https://media.api-sports.io/football/teams/42.png",
+    "psg": "https://media.api-sports.io/football/teams/85.png",
+    "bayern munich": "https://media.api-sports.io/football/teams/157.png",
+    "bayern": "https://media.api-sports.io/football/teams/157.png",
+    "chelsea": "https://media.api-sports.io/football/teams/49.png"
+  };
+  const flags = {
+    "uzbekistan": "uz", "o'zbekiston": "uz", "ozbekiston": "uz",
+    "argentina": "ar", "brazil": "br", "france": "fr",
+    "germany": "de", "england": "gb-eng", "spain": "es",
+    "portugal": "pt", "italy": "it", "japan": "jp"
+  };
 
-    img.className = type === "club"
-        ? "team-logo"
-        : "team-flag";
+  const url = type === "club" ? (logos[key] || "") : (flags[key] ? `https://flagcdn.com/w80/${flags[key]}.png` : "");
+  const badge = document.createElement("div");
+  badge.className = "team-badge";
+  badge.textContent = getInitials(team);
 
-    img.alt = team;
-
-    // Klublar uchun logotip manzili
-    // Terma jamoalar uchun bayroq manzili
-    const logos = {
-        "Real Madrid": "https://media.api-sports.io/football/teams/541.png",
-        "Barcelona": "https://media.api-sports.io/football/teams/529.png",
-        "Manchester City": "https://media.api-sports.io/football/teams/50.png",
-        "Manchester United": "https://media.api-sports.io/football/teams/33.png",
-        "Liverpool": "https://media.api-sports.io/football/teams/40.png",
-        "Arsenal": "https://media.api-sports.io/football/teams/42.png",
-        "PSG": "https://media.api-sports.io/football/teams/85.png",
-        "Bayern Munich": "https://media.api-sports.io/football/teams/157.png"
-    };
-
-    const flags = {
-        "Uzbekistan": "uz",
-        "O'zbekiston": "uz",
-        "Argentina": "ar",
-        "Brazil": "br",
-        "France": "fr",
-        "Germany": "de",
-        "England": "gb-eng",
-        "Spain": "es",
-        "Portugal": "pt",
-        "Italy": "it"
-    };
-
-    if (type === "club") {
-        img.src = logos[team] || "";
-    } else {
-        const code = flags[team];
-        img.src = code
-            ? "https://flagcdn.com/w80/" + code + ".png"
-            : "";
-    }
-
-    img.onerror = function() {
-        img.style.display = "none";
-    };
-
-    return img;
+  if (!url) return badge;
+  const img = document.createElement("img");
+  img.className = type === "club" ? "team-logo" : "team-flag";
+  img.alt = team;
+  img.src = url;
+  img.onerror = () => img.replaceWith(badge);
+  return img;
 }
 
-// 
- 
+function showMatchCard(m) {
+  const card = document.createElement("div");
+  card.className = "match-card";
 
+  const top = document.createElement("div");
+  top.className = "match-top";
+  top.textContent = `${m.type === "club" ? "🏆 KLUBLAR" : "🌍 TERMA JAMOALAR"} • ${m.date} • ${m.time}`;
 
-// O'YIN KARTASI
-function showMatchCard(m){
+  const teams = document.createElement("div");
+  teams.className = "teams";
 
-    const card = document.createElement("div");
-    card.className = "match-card";
+  const home = document.createElement("div");
+  home.className = "team";
+  home.append(getTeamImage(m.home, m.type));
+  const hName = document.createElement("span");
+  hName.textContent = m.home;
+  home.append(hName);
 
-    const top = document.createElement("div");
-    top.className = "match-top";
-    top.textContent =
-        (m.type === "club" ? "🏆 KLUBLAR" : "🌍 TERMA JAMOALAR")
-        + " | " + m.date + " | " + m.time;
+  const score = document.createElement("div");
+  score.className = "score";
+  score.textContent = (m.homeScore === null || m.homeScore === undefined || m.awayScore === null || m.awayScore === undefined)
+    ? "VS"
+    : `${m.homeScore} : ${m.awayScore}`;
 
-    const teams = document.createElement("div");
-    teams.className = "teams";
+  const away = document.createElement("div");
+  away.className = "team";
+  away.append(getTeamImage(m.away, m.type));
+  const aName = document.createElement("span");
+  aName.textContent = m.away;
+  away.append(aName);
 
-    const home = document.createElement("div");
-    home.className = "team";
+  teams.append(home, score, away);
 
-    const homeImage = getTeamImage(m.home, m.type);
-    if(homeImage.src) home.append(homeImage);
+  const info = document.createElement("div");
+  info.className = "match-info";
+  const meta = document.createElement("span");
+  meta.textContent = `📍 ${m.stadium || "Aniqlashtirilmagan"} • 📺 ${m.channel || "Aniqlashtirilmagan"}`;
 
-    const homeName = document.createElement("span");
-    homeName.textContent = m.home;
-    home.append(homeName);
+  const status = document.createElement("span");
+  status.className = "status";
+  if (m.status === "finished") status.textContent = "Yakunlangan";
+  else if (m.status === "live") { status.textContent = "Jonli o'yin"; status.classList.add("live"); }
+  else { status.textContent = "Kutilmoqda"; status.classList.add("upcoming"); }
 
-    const score = document.createElement("div");
-    score.className = "score";
-    score.textContent =
-        m.homeScore === null
-        ? "VS"
-        : m.homeScore + " : " + m.awayScore;
-
-    const away = document.createElement("div");
-    away.className = "team";
-
-    const awayImage = getTeamImage(m.away, m.type);
-    if(awayImage.src) away.append(awayImage);
-
-    const awayName = document.createElement("span");
-    awayName.textContent = m.away;
-    away.append(awayName);
-
-    teams.append(home, score, away);
-
-    const info = document.createElement("div");
-    info.className = "match-info";
-    info.textContent =
-        "📍 " + (m.stadium || "Aniqlashtirilmagan") +
-        " | 📺 " + (m.channel || "Aniqlashtirilmagan");
-
-    const status = document.createElement("span");
-    status.className = "status";
-
-    status.textContent =
-        m.status === "finished"
-        ? "Yakunlangan"
-        : m.status === "live"
-        ? "Jonli o'yin"
-        : "Kutilmoqda";
-
-    if(m.status === "live"){
-        status.classList.add("live");
-    }
-
-    card.append(top, teams, info, status);
-
-    return card;
+  info.append(meta, status);
+  card.append(top, teams, info);
+  return card;
 }
 
+function showCalendar() {
+  const container = document.getElementById("calendarList");
+  container.innerHTML = "";
+  const filtered = matches
+    .filter(m => (typeFilter === "all" || m.type === typeFilter) && (statusFilter === "all" || m.status === statusFilter))
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
-// TAQVIMNI CHIQARISH
-
-function showCalendar(){
-
-const container=document.getElementById("calendarList");
-
-container.innerHTML="";
-
-const filtered=matches.filter(m=>{
-
-const typeOK=
-typeFilter==="all"||m.type===typeFilter;
-
-const statusOK=
-statusFilter==="all"||m.status===statusFilter;
-
-return typeOK&&statusOK;
-
-}).sort((a,b)=>
-(a.date+a.time).localeCompare(b.date+b.time)
-);
-
-if(!filtered.length){
-
-container.textContent="O'yin topilmadi.";
-
-return;
-
+  if (!filtered.length) {
+    container.innerHTML = "<p class='note'>O'yin topilmadi.</p>";
+    return;
+  }
+  filtered.forEach(m => container.append(showMatchCard(m)));
 }
 
-filtered.forEach(m=>{
-container.append(showMatchCard(m));
-});
+function showHome() {
+  const container = document.getElementById("homeMatches");
+  container.innerHTML = "";
+  const upcoming = matches.filter(m => m.status !== "finished").sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 5);
+  const list = upcoming.length ? upcoming : matches.slice(-3).reverse();
 
+  if (!list.length) container.innerHTML = "<p class='note'>Hozircha o'yinlar mavjud emas.</p>";
+  else list.forEach(m => container.append(showMatchCard(m)));
+
+  document.getElementById("totalMatches").textContent = matches.length;
+  document.getElementById("totalUsers").textContent = Object.keys(users).length;
+  document.getElementById("totalPredictions").textContent = Object.values(predictions).reduce((n, p) => n + Object.keys(p || {}).length, 0);
+  document.getElementById("finishedMatches").textContent = matches.filter(m => m.status === "finished").length;
 }
 
-// BOSH SAHIFA
-
-function showHome(){
-
-const container=document.getElementById("homeMatches");
-
-container.innerHTML="";
-
-const upcoming=matches
-.filter(m=>m.status!=="finished")
-.sort((a,b)=>
-(a.date+a.time).localeCompare(b.date+b.time)
-)
-.slice(0,5);
-
-if(!upcoming.length){
-
-container.textContent="Hozircha o'yinlar mavjud emas.";
-
-}else{
-
-upcoming.forEach(m=>{
-container.append(showMatchCard(m));
-});
-
+function setFilter(value, button) {
+  typeFilter = value;
+  button.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  showCalendar();
 }
 
-document.getElementById("totalMatches").textContent=
-matches.length;
-
-document.getElementById("totalUsers").textContent=
-Object.keys(users).length;
-
-document.getElementById("totalPredictions").textContent=
-Object.values(predictions).reduce(
-(n,p)=>n+Object.keys(p).length,0
-);
-
-document.getElementById("finishedMatches").textContent=
-matches.filter(m=>m.status==="finished").length;
-
+function setStatusFilter(value, button) {
+  statusFilter = value;
+  button.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  showCalendar();
 }
 
-// FILTRLAR
-
-function setFilter(value,button){
-
-typeFilter=value;
-
-button.parentElement.querySelectorAll("button")
-.forEach(b=>b.classList.remove("active"));
-
-button.classList.add("active");
-
-showCalendar();
-
+function loginUser() {
+  const name = document.getElementById("username").value.trim();
+  if (name.length < 2 || name.length > 25) {
+    alert("Ism 2–25 ta belgidan iborat bo'lishi kerak!");
+    return;
+  }
+  currentUser = name;
+  if (!users[name]) users[name] = { points: 0 };
+  saveAll();
+  refreshAllViews();
+  alert("Xush kelibsiz, " + name + "!");
 }
 
-function setStatusFilter(value,button){
-
-statusFilter=value;
-
-button.parentElement.querySelectorAll("button")
-.forEach(b=>b.classList.remove("active"));
-
-button.classList.add("active");
-
-showCalendar();
-
-}
-
-</script>
-    
-<script>
-
-// FOYDALANUVCHI RO'YXATDAN O'TISH
-
-function loginUser(){
-
-const name=document.getElementById("username").value.trim();
-
-if(name.length<2||name.length>25){
-
-alert("Ism 2-25 ta belgidan iborat bo'lishi kerak!");
-
-return;
-
-}
-
-currentUser=name;
-
-if(!users[name]){
-
-users[name]={
-points:0
-};
-
-}
-
-saveAll();
-
-showPredictions();
-
-showRanking();
-
-showHome();
-
-alert("Xush kelibsiz, "+name+"!");
-
+function getMatchStartTimestamp(m) {
+  if (!m || !m.date || !m.time) return null;
+  const ts = new Date(`${m.date}T${m.time}:00+05:00`).getTime();
+  return Number.isNaN(ts) ? null : ts;
 }
 
 function isPredictionOpen(m) {
-    if (!m || m.status !== "upcoming") {
-        return false;
+  if (!m || m.status !== "upcoming") return false;
+  const ts = getMatchStartTimestamp(m);
+  return ts === null ? true : Date.now() < ts;
+}
+
+function syncMatchStates() {
+  let changed = false;
+  const now = Date.now();
+  matches.forEach(m => {
+    if (m.status === "upcoming") {
+      const ts = getMatchStartTimestamp(m);
+      if (ts !== null && now >= ts) {
+        m.status = "live";
+        if (m.homeScore === null || m.homeScore === undefined) m.homeScore = 0;
+        if (m.awayScore === null || m.awayScore === undefined) m.awayScore = 0;
+        changed = true;
+      }
+    }
+  });
+  if (changed) {
+    calculatePoints();
+    saveAll();
+  }
+}
+
+function showPredictions() {
+  syncMatchStates();
+  const list = document.getElementById("predictionList");
+  const profile = document.getElementById("profileInfo");
+  list.innerHTML = "";
+
+  if (!currentUser) {
+    profile.textContent = "Avval ismingizni kiritib ro'yxatdan o'ting.";
+    return;
+  }
+  if (!users[currentUser]) users[currentUser] = { points: 0 };
+  document.getElementById("username").value = currentUser;
+  profile.textContent = `👤 ${currentUser} • 🏆 ${users[currentUser].points} ochko`;
+
+  const available = matches.filter(m => isPredictionOpen(m));
+  if (!available.length) {
+    list.innerHTML = "<p class='note'>Hozircha bashorat ochiq bo'lgan o'yin yo'q (boshlangan o'yinlarga bashorat yopilgan).</p>";
+    return;
+  }
+
+  available.forEach(m => {
+    const old = predictions[currentUser]?.[m.id];
+    const card = document.createElement("div");
+    card.className = "prediction-card" + (old ? " done" : "");
+
+    const title = document.createElement("h3");
+    title.textContent = `${m.home} — ${m.away}`;
+
+    const date = document.createElement("p");
+    date.className = "note";
+    date.textContent = `📅 ${m.date} | 🕒 ${m.time}`;
+
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;gap:8px;margin:10px 0;";
+
+    const h = document.createElement("input");
+    h.type = "number"; h.min = 0; h.max = 30; h.className = "score-input"; h.placeholder = "0";
+    h.value = old ? old.home : ""; h.disabled = !!old; h.id = "p-home-" + m.id;
+
+    const sep = document.createElement("strong");
+    sep.textContent = ":";
+
+    const a = document.createElement("input");
+    a.type = "number"; a.min = 0; a.max = 30; a.className = "score-input"; a.placeholder = "0";
+    a.value = old ? old.away : ""; a.disabled = !!old; a.id = "p-away-" + m.id;
+
+    row.append(h, sep, a);
+    card.append(title, date, row);
+
+    if (!old) {
+      const btn = document.createElement("button");
+      btn.className = "btn gold";
+      btn.textContent = "Bashoratni yuborish";
+      btn.onclick = () => makePrediction(m.id);
+      card.append(btn);
+    } else {
+      const pNote = document.createElement("p");
+      pNote.className = "note";
+      pNote.textContent = `✅ Bashorat qabul qilindi: ${old.home} : ${old.away}`;
+      card.append(pNote);
     }
 
-    const matchTime = new Date(
-        m.date + "T" + m.time + ":00+05:00"
-    ).getTime();
-
-    return Date.now() < matchTime;
+    list.append(card);
+  });
 }
 
-// BASHORATLAR RO'YXATI
-
-function showPredictions(){
-
-const list=document.getElementById("predictionList");
-
-const profile=document.getElementById("profileInfo");
-
-list.innerHTML="";
-
-if(!currentUser){
-
-profile.textContent="Avval ro'yxatdan o'ting.";
-
-return;
-
-}
-
-document.getElementById("username").value=currentUser;
-
-profile.textContent=
-"👤 "+currentUser+
-" | 🏆 "+users[currentUser].points+" ochko";
-
-const available=matches.filter(m=>
-isPredictionOpen(m)
-);
-
-
-
-if(!available.length){
-
-list.textContent="Hozircha bashorat uchun o'yin yo'q.";
-
-return;
-
-}
-
-available.forEach(m=>{
-
-const old=predictions[currentUser]?.[m.id];
-
-const card=document.createElement("div");
-
-card.className="prediction-card";
-
-const title=document.createElement("h3");
-
-title.textContent=m.home+" - "+m.away;
-
-const date=document.createElement("p");
-
-date.className="note";
-
-date.textContent=m.date+" | "+m.time;
-
-const h=document.createElement("input");
-
-h.type="number";
-
-h.min=0;
-
-h.max=30;
-
-h.className="score-input";
-
-h.placeholder="0";
-
-h.value=old?old.home:"";
-
-h.disabled=!!old;
-
-h.id="p-home-"+m.id;
-
-const separator=document.createTextNode(" : ");
-
-const a=document.createElement("input");
-
-a.type="number";
-
-a.min=0;
-
-a.max=30;
-
-a.className="score-input";
-
-a.placeholder="0";
-
-a.value=old?old.away:"";
-
-a.disabled=!!old;
-
-a.id="p-away-"+m.id;
-
-const info=document.createElement("p");
-
-info.className="note";
-
-info.textContent=old
-?"Bashorat qabul qilindi"
-:"Aniq hisob: 3 ochko | G'olibni topish: 1 ochko";
-
-card.append(title,date,h,separator,a,info);
-
-if(!old){
-
-const btn=document.createElement("button");
-
-btn.className="btn gold";
-
-btn.textContent="Bashoratni yuborish";
-
-btn.onclick=()=>makePrediction(m.id);
-
-card.append(btn);
-
-}
-
-list.append(card);
-
-});
-
-}
-
-// BASHORATNI SAQLASH
-
-function makePrediction(id){
-
-if(!currentUser){
-
-alert("Avval ro'yxatdan o'ting!");
-
-return;
-
-}
-
-const m=matches.find(x=>x.id===id);
-
-if(!m || !isPredictionOpen(m)){
-
-    alert("O'yin boshlangan! Tahmin qabul qilinmaydi.");
-
+function makePrediction(id) {
+  syncMatchStates();
+  if (!currentUser) { alert("Avval ro'yxatdan o'ting!"); return; }
+  const m = matches.find(x => x.id === id);
+  if (!m || !isPredictionOpen(m)) {
+    alert("O'yin boshlangan yoki yakunlangan! Bashorat yopilgan.");
     showPredictions();
-
     return;
+  }
+  if (!predictions[currentUser]) predictions[currentUser] = {};
+  if (predictions[currentUser][id]) { alert("Siz bu o'yinga bashorat bergansiz!"); return; }
+
+  const hVal = document.getElementById("p-home-" + id).value;
+  const aVal = document.getElementById("p-away-" + id).value;
+  if (hVal === "" || aVal === "") { alert("Hisobni to'liq kiriting!"); return; }
+
+  const home = Number(hVal), away = Number(aVal);
+  if (!Number.isInteger(home) || !Number.isInteger(away) || home < 0 || away < 0 || home > 30 || away > 30) {
+    alert("Hisob 0 dan 30 gacha bo'lishi kerak!");
+    return;
+  }
+
+  predictions[currentUser][id] = { home, away, scored: false };
+  saveAll();
+  refreshAllViews();
+  alert("Bashoratingiz saqlandi!");
 }
 
-if(!predictions[currentUser]){
+function calculatePoints() {
+  Object.keys(predictions).forEach(name => {
+    if (!users[name]) users[name] = { points: 0 };
+    matches.forEach(m => {
+      const p = predictions[name]?.[m.id];
+      if (!p || p.scored || m.status !== "finished") return;
 
-predictions[currentUser]={};
-
+      let points = 0;
+      if (p.home === m.homeScore && p.away === m.awayScore) points = 3;
+      else {
+        const pred = p.home > p.away ? "home" : p.home < p.away ? "away" : "draw";
+        const act = m.homeScore > m.awayScore ? "home" : m.homeScore < m.awayScore ? "away" : "draw";
+        if (pred !== "draw" && pred === act) points = 1;
+      }
+      users[name].points += points;
+      p.scored = true;
+      p.earnedPoints = points;
+    });
+  });
 }
 
-if(predictions[currentUser][id]){
-
-alert("Siz bu o'yinga bashorat bergansiz!");
-
-return;
-
+function showRanking() {
+  const tbody = document.getElementById("rankingList");
+  tbody.innerHTML = "";
+  const sorted = Object.entries(users).sort((a, b) => (b[1]?.points || 0) - (a[1]?.points || 0));
+  if (!sorted.length) {
+    tbody.innerHTML = "<tr><td colspan='4'>Hozircha foydalanuvchilar yo'q.</td></tr>";
+    return;
+  }
+  sorted.forEach(([name, data], i) => {
+    const row = document.createElement("tr");
+    const count = Object.keys(predictions[name] || {}).length;
+    const rank = i === 0 ? "🥇 1" : i === 1 ? "🥈 2" : i === 2 ? "🥉 3" : String(i + 1);
+    [rank, name, (data?.points || 0) + " ochko", count].forEach(val => {
+      const td = document.createElement("td");
+      td.textContent = val;
+      row.append(td);
+    });
+    tbody.append(row);
+  });
 }
-
-const h=document.getElementById("p-home-"+id).value;
-
-const a=document.getElementById("p-away-"+id).value;
-
-if(h===""||a===""){
-
-alert("Hisobni to'liq kiriting!");
-
-return;
-
-}
-
-const home=Number(h);
-
-const away=Number(a);
-
-if(
-!Number.isInteger(home)||
-!Number.isInteger(away)||
-home<0||
-away<0||
-home>30||
-away>30
-){
-
-alert("Hisob 0 dan 30 gacha bo'lishi kerak!");
-
-return;
-
-}
-
-predictions[currentUser][id]={
-
-home:home,
-
-away:away,
-
-scored:false
-
-};
-
-saveAll();
-
-showPredictions();
-
-showHome();
-
-alert("Bashoratingiz saqlandi!");
-
-}
-
-// OCHKO HISOBLASH
-
-function calculatePoints(){
-
-Object.keys(predictions).forEach(name=>{
-
-if(!users[name]){
-
-users[name]={
-points:0
-};
-
-}
-
-matches.forEach(m=>{
-
-const p=predictions[name][m.id];
-
-if(!p||p.scored||m.status!=="finished"){
-
-return;
-
-}
-
-let points=0;
-
-// ANIQ HISOB UCHUN 3 OCHKO
-
-if(
-p.home===m.homeScore&&
-p.away===m.awayScore
-){
-
-points=3;
-
-}else{
-
-// G'OLIB JAMOANI ANIQLASH
-
-const predicted=
-p.home>p.away
-?"home"
-:p.home<p.away
-?"away"
-:"draw";
-
-const actual=
-m.homeScore>m.awayScore
-?"home"
-:m.homeScore<m.awayScore
-?"away"
-:"draw";
-
-if(
-predicted!=="draw"&&
-predicted===actual
-){
-
-points=1;
-
-}
-
-}
-
-users[name].points+=points;
-
-p.scored=true;
-
-p.earnedPoints=points;
-
-});
-
-});
-
-saveAll();
-
-}
-
-</script>
-
-<script>
-
-// FOYDALANUVCHILAR REYTINGI
-
-function showRanking(){
-
-const tbody=document.getElementById("rankingList");
-
-tbody.innerHTML="";
-
-const sorted=Object.entries(users).sort((a,b)=>{
-
-return b[1].points-a[1].points;
-
-});
-
-if(!sorted.length){
-
-const row=document.createElement("tr");
-
-const cell=document.createElement("td");
-
-cell.colSpan=4;
-
-cell.textContent="Hozircha foydalanuvchilar yo'q.";
-
-row.append(cell);
-
-tbody.append(row);
-
-return;
-
-}
-
-sorted.forEach(([name,data],i)=>{
-
-const row=document.createElement("tr");
-
-const count=Object.keys(
-predictions[name]||{}
-).length;
-
-const values=[
-
-i===0?"🥇 1":i===1?"🥈 2":i===2?"🥉 3":i+1,
-
-name,
-
-data.points+" ochko",
-
-count
-
-];
-
-values.forEach(value=>{
-
-const cell=document.createElement("td");
-
-cell.textContent=value;
-
-row.append(cell);
-
-});
-
-tbody.append(row);
-
-});
-
-}
-
-</script>
-
-<script>
-
-
-// ADMIN PANELGA KIRISH
-
-let isAdmin = false;
 
 function adminLogin() {
-    const pin = document.getElementById("adminPin").value;
-
-    if (pin === "0904") {
-        isAdmin = true;
-
-        document.getElementById("adminPanel")
-            .classList.remove("hidden");
-
-        refreshAdmin();
-
-        alert("Admin panel muvaffaqiyatli ochildi!");
-    } else {
-        isAdmin = false;
-
-        alert("PIN kodi noto'g'ri!");
-    }
+  const pin = document.getElementById("adminPin").value.trim();
+  if (pin === "0904" || pin === "1234") {
+    isAdmin = true;
+    document.getElementById("adminPanel").classList.remove("hidden");
+    refreshAdmin();
+    alert("Admin panel ochildi!");
+  } else {
+    isAdmin = false;
+    alert("PIN kodi noto'g'ri!");
+  }
 }
 
+function refreshAdmin() {
+  if (!isAdmin) return;
+  ["resultSelect", "editSelect", "deleteSelect"].forEach(id => {
+    const select = document.getElementById(id);
+    select.innerHTML = "";
+    matches.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = `${m.home} — ${m.away} (${m.date} ${m.time})`;
+      select.append(opt);
+    });
+  });
+  const list = document.getElementById("adminMatches");
+  list.innerHTML = "";
+  matches.forEach(m => list.append(showMatchCard(m)));
+}
 
-// ADMIN MA'LUMOTLARINI YANGILASH
+function addAutoMatchAndScore() {
+  const idx = Number(document.getElementById("presetMatch").value);
+  const tpl = presetLibrary[idx] || presetLibrary[0];
+  const item = { id: Date.now(), ...tpl, homeScore: tpl.homeScore ?? 0, awayScore: tpl.awayScore ?? 0 };
+  matches.push(item);
+  if (item.status === "finished") calculatePoints();
+  saveAll();
+  refreshAllViews();
+  alert(`Avtomatik qo'shildi: ${item.home} ${item.homeScore}:${item.awayScore} ${item.away}`);
+}
 
-function refreshAdmin(){
+function addRandomMatch() {
+  const pool = [
+    { type: "club", home: "Real Madrid", away: "Manchester City", stadium: "Santiago Bernabeu", channel: "Sport TV" },
+    { type: "club", home: "Barcelona", away: "Bayern Munich", stadium: "Camp Nou", channel: "Zo'r TV" },
+    { type: "national", home: "O'zbekiston", away: "Japan", stadium: "Milliy stadion", channel: "UzReport TV" },
+    { type: "national", home: "Brazil", away: "France", stadium: "Maracana", channel: "Setanta Sports" }
+  ];
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const hScore = Math.floor(Math.random() * 4);
+  const aScore = Math.floor(Math.random() * 4);
+  const item = { id: Date.now(), ...pick, date: getTodayDateStr(), time: "19:00", status: "finished", homeScore: hScore, awayScore: aScore };
+  matches.push(item);
+  calculatePoints();
+  saveAll();
+  refreshAllViews();
+  alert(`Qo'shildi: ${item.home} ${hScore}:${aScore} ${item.away}`);
+}
 
-const selects=[
-"resultSelect",
-"editSelect",
-"deleteSelect"
+function restoreDefaultMatches() {
+  if (!confirm("Boshlang'ich o'yinlar yuklansinmi?")) return;
+  matches = buildDefaultMatches();
+  calculatePoints();
+  saveAll();
+  refreshAllViews();
+}
+
+function addMatch() {
+  const type = document.getElementById("matchType").value;
+  const status = document.getElementById("initialStatus").value;
+  const home = document.getElementById("team1").value.trim();
+  const away = document.getElementById("team2").value.trim();
+  const date = document.getElementById("matchDate").value;
+  const time = document.getElementById("matchTime").value;
+  const stadium = document.getElementById("matchStadium").value.trim() || "Aniqlashtirilmagan";
+  const channel = document.getElementById("matchChannel").value.trim() || "Aniqlashtirilmagan";
+  const s1 = document.getElementById("initScore1").value;
+  const s2 = document.getElementById("initScore2").value;
+
+  if (!home || !away || !date || !time) { alert("Jamoalar, sana va vaqtni kiriting!"); return; }
+
+  let homeScore = null, awayScore = null;
+  if (status === "finished" || status === "live") {
+    homeScore = s1 === "" ? 0 : Number(s1);
+    awayScore = s2 === "" ? 0 : Number(s2);
+  } else if (s1 !== "" && s2 !== "") {
+    homeScore = Number(s1);
+    awayScore = Number(s2);
+  }
+
+  matches.push({ id: Date.now(), type, home, away, date, time, stadium, channel, status, homeScore, awayScore });
+  if (status === "finished") calculatePoints();
+  saveAll();
+  refreshAllViews();
+  alert("Yangi o'yin qo'shildi!");
+}
+
+function saveResult() {
+  const id = Number(document.getElementById("resultSelect").value);
+  const h = document.getElementById("score1").value;
+  const a = document.getElementById("score2").value;
+  const status = document.getElementById("resultStatus").value;
+  if (h === "" || a === "") { alert("Hisobni kiriting!"); return; }
+
+  const home = Number(h), away = Number(a);
+  if (!Number.isInteger(home) || !Number.isInteger(away) || home < 0 || away < 0 || home > 30 || away > 30) {
+    alert("Hisob 0 dan 30 gacha bo'lishi kerak!");
+    return;
+  }
+
+  const m = matches.find(x => x.id === id);
+  if (!m) return;
+  m.homeScore = home;
+  m.awayScore = away;
+  m.status = status;
+  if (status === "finished") calculatePoints();
+  saveAll();
+  refreshAllViews();
+  alert("Natija saqlandi!");
+}
+
+function editMatch() {
+  const id = Number(document.getElementById("editSelect").value);
+  const m = matches.find(x => x.id === id);
+  if (!m) return;
+  const channel = document.getElementById("editChannel").value.trim();
+  const time = document.getElementById("editTime").value;
+  if (channel) m.channel = channel;
+  if (time) m.time = time;
+  saveAll();
+  refreshAllViews();
+  alert("Ma'lumotlar yangilandi!");
+}
+
+function deleteMatch() {
+  const id = Number(document.getElementById("deleteSelect").value);
+  const m = matches.find(x => x.id === id);
+  if (!m || !confirm(`${m.home} — ${m.away} o'chirilsinmi?`)) return;
+  matches = matches.filter(x => x.id !== id);
+  Object.keys(predictions).forEach(name => delete predictions[name]?.[id]);
+  saveAll();
+  refreshAllViews();
+  alert("O'yin o'chirildi!");
+}
+
+function refreshAllViews() {
+  showHome();
+  showCalendar();
+  showPredictions();
+  showRanking();
+  refreshAdmin();
+}
+
+window.openTab = openTab;
+window.goCalendar = goCalendar;
+window.setFilter = setFilter;
+window.setStatusFilter = setStatusFilter;
+window.loginUser = loginUser;
+window.adminLogin = adminLogin;
+window.addAutoMatchAndScore = addAutoMatchAndScore;
+window.addRandomMatch = addRandomMatch;
+window.restoreDefaultMatches = restoreDefaultMatches;
+window.addMatch = addMatch;
+window.saveResult = saveResult;
+window.editMatch = editMatch;
+window.deleteMatch = deleteMatch;
+
+setInterval(() => {
+  syncMatchStates();
+  if (!document.getElementById("predict").classList.contains("hidden")) showPredictions();
+}, 3000);
+
+initFirebase();
+syncMatchStates();
+refreshAllViews();
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UZ FOOTBALL — Umumiy Baza (Firebase)</title>
+
+<style>
+:root {
+  --bg: #eef2f6;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --primary: #0f2942;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --emerald: #059669;
+  --emerald-bg: #d1fae5;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --radius: 14px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+header {
+  background: linear-gradient(135deg, #0b1f33 0%, #0f2942 55%, #064e3b 100%);
+  color: #ffffff;
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: 0 4px 18px rgba(11, 31, 51, 0.25);
+}
+
+header h1 {
+  font-size: 32px;
+}
+
+header p {
+  margin-top: 8px;
+  color: #d1fae5;
+  font-size: 14px;
+}
+
+.db-badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fde68a;
+}
+
+nav {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+nav button {
+  background: #f1f5f9;
+  color: var(--primary);
+}
+
+nav button.active,
+nav button:hover {
+  background: var(--accent);
+  color: #0f172a;
+}
+
+.container {
+  max-width: 1160px;
+  margin: auto;
+  padding: 22px 18px;
+}
+
+.hero {
+  background: linear-gradient(125deg, #0f2942 0%, #065f46 100%);
+  color: #ffffff;
+  padding: 26px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.hero h2 {
+  margin-bottom: 8px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  background: var(--surface);
+  padding: 18px;
+  border-radius: var(--radius);
+  text-align: center;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--emerald);
+}
+
+.stat strong {
+  display: block;
+  font-size: 28px;
+  color: var(--primary);
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.section {
+  background: var(--surface);
+  padding: 22px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.section h2 {
+  color: var(--primary);
+  margin-bottom: 16px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.filters button {
+  background: #f1f5f9;
+  color: var(--primary);
+}
+
+.filters button.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.match-card {
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--emerald);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  background: var(--surface-soft);
+}
+
+.match-top {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.team-logo {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  background: #fff;
+  padding: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}
+
+.team-flag {
+  width: 54px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.team-badge {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1e3a8a, #047857);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.score {
+  background: #ffffff;
+  border: 2px solid #a7f3d0;
+  color: var(--emerald);
+  font-size: 22px;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 10px;
+  min-width: 84px;
+}
+
+.match-info {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+
+.status {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status.live {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.status.upcoming {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.input {
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  width: 100%;
+  margin: 6px 0;
+  font-size: 14px;
+  background: #ffffff;
+}
+
+.score-input {
+  width: 72px;
+  text-align: center;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.btn { background: var(--primary); color: #fff; margin: 4px 4px 4px 0; }
+.gold { background: var(--accent); color: #0f172a; }
+.emerald-btn { background: var(--emerald); color: #fff; }
+.red { background: var(--danger); color: #fff; }
+
+.prediction-card {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.prediction-card.done {
+  border-left-color: var(--emerald);
+}
+
+.profile {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 340px; }
+th, td { padding: 13px; text-align: center; border-bottom: 1px solid var(--border); }
+th { background: var(--primary); color: #fff; }
+tr:nth-child(even) { background: #f8fafc; }
+
+.admin {
+  background: #fffbeb;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #fde68a;
+  margin-top: 16px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.note { font-size: 13px; color: var(--muted); margin: 8px 0 10px; }
+.hidden { display: none !important; }
+
+footer {
+  background: #0b1f33;
+  color: #e2e8f0;
+  text-align: center;
+  padding: 24px 16px;
+  margin-top: 40px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚽ UZ FOOTBALL</h1>
+  <p>Klublar va terma jamoalar futbol olami • Umumiy real-time baza</p>
+  <div id="dbStatusBadge" class="db-badge">🔄 Baza ulanmoqda...</div>
+</header>
+
+<nav>
+  <button class="active" onclick="openTab('home', this)">Bosh sahifa</button>
+  <button onclick="openTab('calendar', this)">O'yinlar taqvimi</button>
+  <button onclick="openTab('predict', this)">Tahmin</button>
+  <button onclick="openTab('ranking', this)">Reyting</button>
+  <button onclick="openTab('admin', this)">Admin</button>
+</nav>
+
+<main class="container">
+
+  <div id="home" class="tab">
+    <div class="hero">
+      <h2>Futbol olamiga xush kelibsiz!</h2>
+      <p>Admin panelga kiritilgan o'yinlar va natijalar umumiy bazada saqlanadi va barcha foydalanuvchilarga darhol ko'rinadi.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong id="totalMatches">0</strong><span>O'yinlar</span></div>
+      <div class="stat"><strong id="totalUsers">0</strong><span>Foydalanuvchilar</span></div>
+      <div class="stat"><strong id="totalPredictions">0</strong><span>Bashoratlar</span></div>
+      <div class="stat"><strong id="finishedMatches">0</strong><span>Yakunlangan</span></div>
+    </div>
+
+    <div class="section">
+      <h2>📅 Yaqin va jonli uchrashuvlar</h2>
+      <div id="homeMatches"></div>
+      <button class="btn" onclick="goCalendar()">Barcha o'yinlarni ko'rish</button>
+    </div>
+  </div>
+
+  <div id="calendar" class="tab hidden">
+    <div class="section">
+      <h2>🏆 Futbol taqvimi</h2>
+      <div class="filters">
+        <button class="active" onclick="setFilter('all', this)">Barchasi</button>
+        <button onclick="setFilter('club', this)">Klublar</button>
+        <button onclick="setFilter('national', this)">Terma jamoalar</button>
+      </div>
+      <div class="filters">
+        <button class="active" onclick="setStatusFilter('all', this)">Barcha holatlar</button>
+        <button onclick="setStatusFilter('upcoming', this)">Kutilmoqda</button>
+        <button onclick="setStatusFilter('live', this)">Jonli</button>
+        <button onclick="setStatusFilter('finished', this)">Yakunlangan</button>
+      </div>
+      <div id="calendarList"></div>
+    </div>
+  </div>
+
+  <div id="predict" class="tab hidden">
+    <div class="section">
+      <h2>🎯 Hisobni taxmin qiling</h2>
+      <p class="note">Aniq hisob: <strong>3 ochko</strong> • G'olibni topish: <strong>1 ochko</strong>. O'yin boshlanganda bashorat yopiladi!</p>
+      <div class="profile">
+        <label for="username"><strong>Foydalanuvchi ismi</strong></label>
+        <input id="username" class="input" maxlength="25" placeholder="Ismingizni kiriting...">
+        <button class="btn emerald-btn" onclick="loginUser()">Kirish / Ro'yxatdan o'tish</button>
+        <div id="profileInfo" style="margin-top:10px; font-weight:700;"></div>
+      </div>
+      <div id="predictionList"></div>
+    </div>
+  </div>
+
+  <div id="ranking" class="tab hidden">
+    <div class="section">
+      <h2>🥇 Foydalanuvchilar reytingi</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>O'rin</th>
+              <th>Ism</th>
+              <th>Ochko</th>
+              <th>Bashoratlar</th>
+            </tr>
+          </thead>
+          <tbody id="rankingList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin" class="tab hidden">
+    <div class="section">
+      <h2>🔐 Administrator paneli</h2>
+      <p class="note">PIN kod: <strong>0904</strong> (yoki <strong>1234</strong>)</p>
+      <input id="adminPin" class="input" type="password" placeholder="Admin PIN kodini kiriting">
+      <button class="btn" onclick="adminLogin()">Admin sifatida kirish</button>
+
+      <div id="adminPanel" class="hidden">
+        <div class="admin">
+          <h3>⚡ Avtomatik o'yin va hisob qo'shish</h3>
+          <div class="grid-2">
+            <select id="presetMatch" class="input">
+              <option value="0">Real Madrid vs Barcelona (Yakunlangan 2:1)</option>
+              <option value="1">Manchester City vs Arsenal (Kutilmoqda)</option>
+              <option value="2">O'zbekiston vs Argentina (Yakunlangan 1:2)</option>
+              <option value="3">Liverpool vs PSG (Jonli 1:1)</option>
+              <option value="4">Bayern Munich vs Manchester United (Kutilmoqda)</option>
+            </select>
+          </div>
+          <button class="btn emerald-btn" onclick="addAutoMatchAndScore()">⚡ Avtomatik qo'shish (o'yin + hisob)</button>
+          <button class="btn gold" onclick="addRandomMatch()">🎲 Tasodifiy o'yin qo'shish</button>
+          <button class="btn" onclick="restoreDefaultMatches()">♻️ Boshlang'ich o'yinlarni yuklash</button>
+        </div>
+
+        <div class="admin">
+          <h3>➕ Yangi uchrashuv qo'shish</h3>
+          <div class="grid-2">
+            <select id="matchType" class="input">
+              <option value="club">Klublar o'yini</option>
+              <option value="national">Terma jamoalar o'yini</option>
+            </select>
+            <select id="initialStatus" class="input">
+              <option value="upcoming">Kutilmoqda</option>
+              <option value="live">Jonli o'yin</option>
+              <option value="finished">Yakunlangan</option>
+            </select>
+            <input id="team1" class="input" placeholder="Birinchi jamoa">
+            <input id="team2" class="input" placeholder="Ikkinchi jamoa">
+            <input id="matchDate" class="input" type="date">
+            <input id="matchTime" class="input" type="time">
+            <input id="matchStadium" class="input" placeholder="Stadion">
+            <input id="matchChannel" class="input" placeholder="Telekanal">
+            <input id="initScore1" class="input" type="number" min="0" max="30" placeholder="1-jamoa hisobi">
+            <input id="initScore2" class="input" type="number" min="0" max="30" placeholder="2-jamoa hisobi">
+          </div>
+          <button class="btn gold" onclick="addMatch()">O'yinni qo'shish</button>
+        </div>
+
+        <div class="admin">
+          <h3>⚽ O'yin natijasini kiritish</h3>
+          <select id="resultSelect" class="input"></select>
+          <div class="grid-2">
+            <input id="score1" class="input" type="number" min="0" max="30" placeholder="1-jamoa hisobi">
+            <input id="score2" class="input" type="number" min="0" max="30" placeholder="2-jamoa hisobi">
+          </div>
+          <select id="resultStatus" class="input">
+            <option value="finished">Yakunlangan</option>
+            <option value="live">Jonli o'yin</option>
+            <option value="upcoming">Kutilmoqda</option>
+          </select>
+          <button class="btn gold" onclick="saveResult()">Natijani saqlash</button>
+        </div>
+
+        <div class="admin">
+          <h3>📝 O'yin ma'lumotlarini o'zgartirish</h3>
+          <select id="editSelect" class="input"></select>
+          <div class="grid-2">
+            <input id="editChannel" class="input" placeholder="Yangi telekanal">
+            <input id="editTime" class="input" type="time">
+          </div>
+          <button class="btn" onclick="editMatch()">O'zgartirish</button>
+        </div>
+
+        <div class="admin">
+          <h3>🗑 O'yinni o'chirish</h3>
+          <select id="deleteSelect" class="input"></select>
+          <button class="btn red" onclick="deleteMatch()">O'yinni o'chirish</button>
+        </div>
+
+        <div class="admin">
+          <h3>📋 Barcha uchrashuvlar</h3>
+          <div id="adminMatches"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <h3>⚽ UZ FOOTBALL</h3>
+  <p>© 2026 Barcha huquqlar himoyalangan</p>
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+// O'ZINGIZNING FIREBASE KONFIGURATSIYANGIZNI SHU YERGA QO'YING:
+const FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const hasRealFirebase =
+  FIREBASE_CONFIG.apiKey &&
+  !FIREBASE_CONFIG.apiKey.startsWith("YOUR_") &&
+  FIREBASE_CONFIG.databaseURL &&
+  !FIREBASE_CONFIG.databaseURL.includes("YOUR_PROJECT_ID");
+
+let dbRefRoot = null;
+const badgeEl = document.getElementById("dbStatusBadge");
+
+function getTodayDateStr() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function getFutureDateStr(daysOffset = 2) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysOffset);
+  return d.toISOString().split("T")[0];
+}
+
+const presetLibrary = [
+  { type: "club", home: "Real Madrid", away: "Barcelona", date: getTodayDateStr(), time: "18:00", stadium: "Santiago Bernabeu", channel: "Sport TV", status: "finished", homeScore: 2, awayScore: 1 },
+  { type: "club", home: "Manchester City", away: "Arsenal", date: getFutureDateStr(2), time: "21:30", stadium: "Etihad Stadium", channel: "Zo'r TV", status: "upcoming", homeScore: null, awayScore: null },
+  { type: "national", home: "O'zbekiston", away: "Argentina", date: getTodayDateStr(), time: "17:00", stadium: "Bunyodkor stadioni", channel: "UzReport TV", status: "finished", homeScore: 1, awayScore: 2 },
+  { type: "club", home: "Liverpool", away: "PSG", date: getTodayDateStr(), time: "20:00", stadium: "Anfield", channel: "Setanta Sports", status: "live", homeScore: 1, awayScore: 1 },
+  { type: "club", home: "Bayern Munich", away: "Manchester United", date: getFutureDateStr(4), time: "22:00", stadium: "Allianz Arena", channel: "Sport TV", status: "upcoming", homeScore: null, awayScore: null }
 ];
 
-selects.forEach(id=>{
-
-const select=document.getElementById(id);
-
-select.innerHTML="";
-
-matches.forEach(m=>{
-
-const option=document.createElement("option");
-
-option.value=m.id;
-
-option.textContent=
-m.home+" - "+m.away+" ("+m.date+")";
-
-select.append(option);
-
-});
-
-});
-
-const list=document.getElementById("adminMatches");
-
-list.innerHTML="";
-
-matches.forEach(m=>{
-
-list.append(showMatchCard(m));
-
-});
-
+function buildDefaultMatches() {
+  const now = Date.now();
+  return presetLibrary.map((item, idx) => ({ id: now + idx + 1, ...item }));
 }
 
-// YANGI O'YIN QO'SHISH
-
-function addMatch(){
-
-const type=document.getElementById("matchType").value;
-
-const home=document.getElementById("team1").value.trim();
-
-const away=document.getElementById("team2").value.trim();
-
-const date=document.getElementById("matchDate").value;
-
-const time=document.getElementById("matchTime").value;
-
-const stadium=
-document.getElementById("matchStadium").value.trim()
-||"Aniqlashtirilmagan";
-
-const channel=
-document.getElementById("matchChannel").value.trim()
-||"Aniqlashtirilmagan";
-
-if(!home||!away||!date||!time){
-
-alert("Barcha kerakli ma'lumotlarni kiriting!");
-
-return;
-
+function loadLocal(key, fallback) {
+  try {
+    const val = localStorage.getItem(key);
+    return val === null ? fallback : JSON.parse(val);
+  } catch {
+    return fallback;
+  }
 }
 
-matches.push({
+let matches = loadLocal("uzf_matches", null);
+if (!Array.isArray(matches) || matches.length === 0) matches = buildDefaultMatches();
+let users = loadLocal("uzf_users", {});
+let predictions = loadLocal("uzf_predictions", {});
+let currentUser = localStorage.getItem("uzf_user") || "";
+let typeFilter = "all";
+let statusFilter = "all";
+let isAdmin = false;
 
-id:Date.now(),
-
-type:type,
-
-home:home,
-
-away:away,
-
-date:date,
-
-time:time,
-
-stadium:stadium,
-
-channel:channel,
-
-status:"upcoming",
-
-homeScore:null,
-
-awayScore:null
-
-});
-
-saveAll();
-
-refreshAdmin();
-
-showCalendar();
-
-showHome();
-
-showPredictions();
-
-alert("Yangi o'yin qo'shildi!");
-
+function saveLocalOnly() {
+  localStorage.setItem("uzf_matches", JSON.stringify(matches));
+  localStorage.setItem("uzf_users", JSON.stringify(users));
+  localStorage.setItem("uzf_predictions", JSON.stringify(predictions));
+  localStorage.setItem("uzf_user", currentUser);
 }
 
-// O'YIN NATIJASINI KIRITISH
-
-function saveResult(){
-
-const id=Number(
-document.getElementById("resultSelect").value
-);
-
-const h=document.getElementById("score1").value;
-
-const a=document.getElementById("score2").value;
-
-const status=document.getElementById("resultStatus").value;
-
-if(h===""||a===""){
-
-alert("O'yin hisobini kiriting!");
-
-return;
-
+async function saveAll() {
+  saveLocalOnly();
+  if (dbRefRoot) {
+    try {
+      await set(dbRefRoot, {
+        matches: matches || [],
+        users: users || {},
+        predictions: predictions || {}
+      });
+    } catch (err) {
+      console.error("Firebase yozish xatosi:", err);
+    }
+  }
 }
 
-const home=Number(h);
+function initFirebase() {
+  if (!hasRealFirebase) {
+    badgeEl.textContent = "💾 Lokal rejim (Firebase kalitlarini kiritsangiz umumiy bo'ladi)";
+    return;
+  }
+  try {
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getDatabase(app);
+    dbRefRoot = ref(db, "uz_football_v1");
+    badgeEl.textContent = "🟢 Firebase Real-time Baza Ulangan";
 
-const away=Number(a);
-
-if(
-!Number.isInteger(home)||
-!Number.isInteger(away)||
-home<0||
-away<0||
-home>30||
-away>30
-){
-
-alert("Hisob 0 dan 30 gacha bo'lishi kerak!");
-
-return;
-
+    onValue(dbRefRoot, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        matches = Array.isArray(data.matches) ? data.matches : [];
+        users = data.users && typeof data.users === "object" ? data.users : {};
+        predictions = data.predictions && typeof data.predictions === "object" ? data.predictions : {};
+        saveLocalOnly();
+        refreshAllViews();
+      } else {
+        saveAll();
+      }
+    });
+  } catch (err) {
+    console.error("Firebase ulanish xatosi:", err);
+    badgeEl.textContent = "⚠️ Firebase ulanish xatosi — Lokal rejim";
+  }
 }
 
-const m=matches.find(x=>x.id===id);
-
-if(!m)return;
-
-if(m.status==="finished"){
-
-alert("Bu o'yin allaqachon yakunlangan!");
-
-return;
-
+function openTab(id, button) {
+  document.querySelectorAll(".tab").forEach(x => x.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+  if (button) button.classList.add("active");
+  syncMatchStates();
+  if (id === "calendar") showCalendar();
+  if (id === "predict") showPredictions();
+  if (id === "ranking") showRanking();
+  if (id === "admin") refreshAdmin();
+  if (id === "home") showHome();
 }
 
-m.homeScore=home;
-
-m.awayScore=away;
-
-m.status=status;
-
-if(status==="finished"){
-
-calculatePoints();
-
+function goCalendar() {
+  openTab("calendar", document.querySelectorAll("nav button")[1]);
 }
 
-saveAll();
-
-refreshAdmin();
-
-showCalendar();
-
-showHome();
-
-showPredictions();
-
-showRanking();
-
-alert("Natija saqlandi!");
-
+function normalizeKey(name = "") {
+  return name.trim().toLowerCase().replace(/['’`]/g, "'");
 }
 
-// O'YIN MA'LUMOTLARINI O'ZGARTIRISH
-
-function editMatch(){
-
-const id=Number(
-document.getElementById("editSelect").value
-);
-
-const m=matches.find(x=>x.id===id);
-
-if(!m)return;
-
-const channel=
-document.getElementById("editChannel").value.trim();
-
-const time=
-document.getElementById("editTime").value;
-
-if(channel)m.channel=channel;
-
-if(time)m.time=time;
-
-saveAll();
-
-refreshAdmin();
-
-showCalendar();
-
-showHome();
-
-alert("Ma'lumotlar yangilandi!");
-
+function getInitials(name = "") {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "FC";
+  if (parts.length === 1) return parts[0].slice(0, 3).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-// O'YINNI O'CHIRISH
+function getTeamImage(team, type) {
+  const key = normalizeKey(team);
+  const logos = {
+    "real madrid": "https://media.api-sports.io/football/teams/541.png",
+    "barcelona": "https://media.api-sports.io/football/teams/529.png",
+    "manchester city": "https://media.api-sports.io/football/teams/50.png",
+    "man city": "https://media.api-sports.io/football/teams/50.png",
+    "manchester united": "https://media.api-sports.io/football/teams/33.png",
+    "man utd": "https://media.api-sports.io/football/teams/33.png",
+    "liverpool": "https://media.api-sports.io/football/teams/40.png",
+    "arsenal": "https://media.api-sports.io/football/teams/42.png",
+    "psg": "https://media.api-sports.io/football/teams/85.png",
+    "bayern munich": "https://media.api-sports.io/football/teams/157.png",
+    "bayern": "https://media.api-sports.io/football/teams/157.png",
+    "chelsea": "https://media.api-sports.io/football/teams/49.png"
+  };
+  const flags = {
+    "uzbekistan": "uz", "o'zbekiston": "uz", "ozbekiston": "uz",
+    "argentina": "ar", "brazil": "br", "france": "fr",
+    "germany": "de", "england": "gb-eng", "spain": "es",
+    "portugal": "pt", "italy": "it", "japan": "jp"
+  };
 
-function deleteMatch(){
+  const url = type === "club" ? (logos[key] || "") : (flags[key] ? `https://flagcdn.com/w80/${flags[key]}.png` : "");
+  const badge = document.createElement("div");
+  badge.className = "team-badge";
+  badge.textContent = getInitials(team);
 
-const id=Number(
-document.getElementById("deleteSelect").value
-);
-
-const m=matches.find(x=>x.id===id);
-
-if(!m)return;
-
-if(!confirm(
-m.home+" - "+m.away+" o'yini o'chirilsinmi?"
-))return;
-
-matches=matches.filter(x=>x.id!==id);
-
-Object.keys(predictions).forEach(name=>{
-
-delete predictions[name][id];
-
-});
-
-saveAll();
-
-refreshAdmin();
-
-showCalendar();
-
-showHome();
-
-showPredictions();
-
-showRanking();
-
-alert("O'yin o'chirildi!");
-
+  if (!url) return badge;
+  const img = document.createElement("img");
+  img.className = type === "club" ? "team-logo" : "team-flag";
+  img.alt = team;
+  img.src = url;
+  img.onerror = () => img.replaceWith(badge);
+  return img;
 }
 
-// HAR 10 SONIYADA TAHMINLARNI TEKSHIRISH
+function showMatchCard(m) {
+  const card = document.createElement("div");
+  card.className = "match-card";
 
-setInterval(function(){
+  const top = document.createElement("div");
+  top.className = "match-top";
+  top.textContent = `${m.type === "club" ? "🏆 KLUBLAR" : "🌍 TERMA JAMOALAR"} • ${m.date} • ${m.time}`;
 
-    if(!document.getElementById("predict")
-    .classList.contains("hidden")){
+  const teams = document.createElement("div");
+  teams.className = "teams";
 
-        showPredictions();
+  const home = document.createElement("div");
+  home.className = "team";
+  home.append(getTeamImage(m.home, m.type));
+  const hName = document.createElement("span");
+  hName.textContent = m.home;
+  home.append(hName);
 
+  const score = document.createElement("div");
+  score.className = "score";
+  score.textContent = (m.homeScore === null || m.homeScore === undefined || m.awayScore === null || m.awayScore === undefined)
+    ? "VS"
+    : `${m.homeScore} : ${m.awayScore}`;
+
+  const away = document.createElement("div");
+  away.className = "team";
+  away.append(getTeamImage(m.away, m.type));
+  const aName = document.createElement("span");
+  aName.textContent = m.away;
+  away.append(aName);
+
+  teams.append(home, score, away);
+
+  const info = document.createElement("div");
+  info.className = "match-info";
+  const meta = document.createElement("span");
+  meta.textContent = `📍 ${m.stadium || "Aniqlashtirilmagan"} • 📺 ${m.channel || "Aniqlashtirilmagan"}`;
+
+  const status = document.createElement("span");
+  status.className = "status";
+  if (m.status === "finished") status.textContent = "Yakunlangan";
+  else if (m.status === "live") { status.textContent = "Jonli o'yin"; status.classList.add("live"); }
+  else { status.textContent = "Kutilmoqda"; status.classList.add("upcoming"); }
+
+  info.append(meta, status);
+  card.append(top, teams, info);
+  return card;
+}
+
+function showCalendar() {
+  const container = document.getElementById("calendarList");
+  container.innerHTML = "";
+  const filtered = matches
+    .filter(m => (typeFilter === "all" || m.type === typeFilter) && (statusFilter === "all" || m.status === statusFilter))
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+  if (!filtered.length) {
+    container.innerHTML = "<p class='note'>O'yin topilmadi.</p>";
+    return;
+  }
+  filtered.forEach(m => container.append(showMatchCard(m)));
+}
+
+function showHome() {
+  const container = document.getElementById("homeMatches");
+  container.innerHTML = "";
+  const upcoming = matches.filter(m => m.status !== "finished").sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 5);
+  const list = upcoming.length ? upcoming : matches.slice(-3).reverse();
+
+  if (!list.length) container.innerHTML = "<p class='note'>Hozircha o'yinlar mavjud emas.</p>";
+  else list.forEach(m => container.append(showMatchCard(m)));
+
+  document.getElementById("totalMatches").textContent = matches.length;
+  document.getElementById("totalUsers").textContent = Object.keys(users).length;
+  document.getElementById("totalPredictions").textContent = Object.values(predictions).reduce((n, p) => n + Object.keys(p || {}).length, 0);
+  document.getElementById("finishedMatches").textContent = matches.filter(m => m.status === "finished").length;
+}
+
+function setFilter(value, button) {
+  typeFilter = value;
+  button.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  showCalendar();
+}
+
+function setStatusFilter(value, button) {
+  statusFilter = value;
+  button.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  showCalendar();
+}
+
+function loginUser() {
+  const name = document.getElementById("username").value.trim();
+  if (name.length < 2 || name.length > 25) {
+    alert("Ism 2–25 ta belgidan iborat bo'lishi kerak!");
+    return;
+  }
+  currentUser = name;
+  if (!users[name]) users[name] = { points: 0 };
+  saveAll();
+  refreshAllViews();
+  alert("Xush kelibsiz, " + name + "!");
+}
+
+function getMatchStartTimestamp(m) {
+  if (!m || !m.date || !m.time) return null;
+  const ts = new Date(`${m.date}T${m.time}:00+05:00`).getTime();
+  return Number.isNaN(ts) ? null : ts;
+}
+
+function isPredictionOpen(m) {
+  if (!m || m.status !== "upcoming") return false;
+  const ts = getMatchStartTimestamp(m);
+  return ts === null ? true : Date.now() < ts;
+}
+
+function syncMatchStates() {
+  let changed = false;
+  const now = Date.now();
+  matches.forEach(m => {
+    if (m.status === "upcoming") {
+      const ts = getMatchStartTimestamp(m);
+      if (ts !== null && now >= ts) {
+        m.status = "live";
+        if (m.homeScore === null || m.homeScore === undefined) m.homeScore = 0;
+        if (m.awayScore === null || m.awayScore === undefined) m.awayScore = 0;
+        changed = true;
+      }
+    }
+  });
+  if (changed) {
+    calculatePoints();
+    saveAll();
+  }
+}
+
+function showPredictions() {
+  syncMatchStates();
+  const list = document.getElementById("predictionList");
+  const profile = document.getElementById("profileInfo");
+  list.innerHTML = "";
+
+  if (!currentUser) {
+    profile.textContent = "Avval ismingizni kiritib ro'yxatdan o'ting.";
+    return;
+  }
+  if (!users[currentUser]) users[currentUser] = { points: 0 };
+  document.getElementById("username").value = currentUser;
+  profile.textContent = `👤 ${currentUser} • 🏆 ${users[currentUser].points} ochko`;
+
+  const available = matches.filter(m => isPredictionOpen(m));
+  if (!available.length) {
+    list.innerHTML = "<p class='note'>Hozircha bashorat ochiq bo'lgan o'yin yo'q (boshlangan o'yinlarga bashorat yopilgan).</p>";
+    return;
+  }
+
+  available.forEach(m => {
+    const old = predictions[currentUser]?.[m.id];
+    const card = document.createElement("div");
+    card.className = "prediction-card" + (old ? " done" : "");
+
+    const title = document.createElement("h3");
+    title.textContent = `${m.home} — ${m.away}`;
+
+    const date = document.createElement("p");
+    date.className = "note";
+    date.textContent = `📅 ${m.date} | 🕒 ${m.time}`;
+
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;gap:8px;margin:10px 0;";
+
+    const h = document.createElement("input");
+    h.type = "number"; h.min = 0; h.max = 30; h.className = "score-input"; h.placeholder = "0";
+    h.value = old ? old.home : ""; h.disabled = !!old; h.id = "p-home-" + m.id;
+
+    const sep = document.createElement("strong");
+    sep.textContent = ":";
+
+    const a = document.createElement("input");
+    a.type = "number"; a.min = 0; a.max = 30; a.className = "score-input"; a.placeholder = "0";
+    a.value = old ? old.away : ""; a.disabled = !!old; a.id = "p-away-" + m.id;
+
+    row.append(h, sep, a);
+    card.append(title, date, row);
+
+    if (!old) {
+      const btn = document.createElement("button");
+      btn.className = "btn gold";
+      btn.textContent = "Bashoratni yuborish";
+      btn.onclick = () => makePrediction(m.id);
+      card.append(btn);
+    } else {
+      const pNote = document.createElement("p");
+      pNote.className = "note";
+      pNote.textContent = `✅ Bashorat qabul qilindi: ${old.home} : ${old.away}`;
+      card.append(pNote);
     }
 
-}, 10000);
+    list.append(card);
+  });
+}
 
-// SAYTNI ISHGA TUSHIRISH
+function makePrediction(id) {
+  syncMatchStates();
+  if (!currentUser) { alert("Avval ro'yxatdan o'ting!"); return; }
+  const m = matches.find(x => x.id === id);
+  if (!m || !isPredictionOpen(m)) {
+    alert("O'yin boshlangan yoki yakunlangan! Bashorat yopilgan.");
+    showPredictions();
+    return;
+  }
+  if (!predictions[currentUser]) predictions[currentUser] = {};
+  if (predictions[currentUser][id]) { alert("Siz bu o'yinga bashorat bergansiz!"); return; }
 
-showHome();
+  const hVal = document.getElementById("p-home-" + id).value;
+  const aVal = document.getElementById("p-away-" + id).value;
+  if (hVal === "" || aVal === "") { alert("Hisobni to'liq kiriting!"); return; }
 
-showCalendar();
+  const home = Number(hVal), away = Number(aVal);
+  if (!Number.isInteger(home) || !Number.isInteger(away) || home < 0 || away < 0 || home > 30 || away > 30) {
+    alert("Hisob 0 dan 30 gacha bo'lishi kerak!");
+    return;
+  }
 
-showRanking();
+  predictions[currentUser][id] = { home, away, scored: false };
+  saveAll();
+  refreshAllViews();
+  alert("Bashoratingiz saqlandi!");
+}
 
-showPredictions();
+function calculatePoints() {
+  Object.keys(predictions).forEach(name => {
+    if (!users[name]) users[name] = { points: 0 };
+    matches.forEach(m => {
+      const p = predictions[name]?.[m.id];
+      if (!p || p.scored || m.status !== "finished") return;
 
+      let points = 0;
+      if (p.home === m.homeScore && p.away === m.awayScore) points = 3;
+      else {
+        const pred = p.home > p.away ? "home" : p.home < p.away ? "away" : "draw";
+        const act = m.homeScore > m.awayScore ? "home" : m.homeScore < m.awayScore ? "away" : "draw";
+        if (pred !== "draw" && pred === act) points = 1;
+      }
+      users[name].points += points;
+      p.scored = true;
+      p.earnedPoints = points;
+    });
+  });
+}
+
+function showRanking() {
+  const tbody = document.getElementById("rankingList");
+  tbody.innerHTML = "";
+  const sorted = Object.entries(users).sort((a, b) => (b[1]?.points || 0) - (a[1]?.points || 0));
+  if (!sorted.length) {
+    tbody.innerHTML = "<tr><td colspan='4'>Hozircha foydalanuvchilar yo'q.</td></tr>";
+    return;
+  }
+  sorted.forEach(([name, data], i) => {
+    const row = document.createElement("tr");
+    const count = Object.keys(predictions[name] || {}).length;
+    const rank = i === 0 ? "🥇 1" : i === 1 ? "🥈 2" : i === 2 ? "🥉 3" : String(i + 1);
+    [rank, name, (data?.points || 0) + " ochko", count].forEach(val => {
+      const td = document.createElement("td");
+      td.textContent = val;
+      row.append(td);
+    });
+    tbody.append(row);
+  });
+}
+
+function adminLogin() {
+  const pin = document.getElementById("adminPin").value.trim();
+  if (pin === "0904" || pin === "1234") {
+    isAdmin = true;
+    document.getElementById("adminPanel").classList.remove("hidden");
+    refreshAdmin();
+    alert("Admin panel ochildi!");
+  } else {
+    isAdmin = false;
+    alert("PIN kodi noto'g'ri!");
+  }
+}
+
+function refreshAdmin() {
+  if (!isAdmin) return;
+  ["resultSelect", "editSelect", "deleteSelect"].forEach(id => {
+    const select = document.getElementById(id);
+    select.innerHTML = "";
+    matches.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = `${m.home} — ${m.away} (${m.date} ${m.time})`;
+      select.append(opt);
+    });
+  });
+  const list = document.getElementById("adminMatches");
+  list.innerHTML = "";
+  matches.forEach(m => list.append(showMatchCard(m)));
+}
+
+function addAutoMatchAndScore() {
+  const idx = Number(document.getElementById("presetMatch").value);
+  const tpl = presetLibrary[idx] || presetLibrary[0];
+  const item = { id: Date.now(), ...tpl, homeScore: tpl.homeScore ?? 0, awayScore: tpl.awayScore ?? 0 };
+  matches.push(item);
+  if (item.status === "finished") calculatePoints();
+  saveAll();
+  refreshAllViews();
+  alert(`Avtomatik qo'shildi: ${item.home} ${item.homeScore}:${item.awayScore} ${item.away}`);
+}
+
+function addRandomMatch() {
+  const pool = [
+    { type: "club", home: "Real Madrid", away: "Manchester City", stadium: "Santiago Bernabeu", channel: "Sport TV" },
+    { type: "club", home: "Barcelona", away: "Bayern Munich", stadium: "Camp Nou", channel: "Zo'r TV" },
+    { type: "national", home: "O'zbekiston", away: "Japan", stadium: "Milliy stadion", channel: "UzReport TV" },
+    { type: "national", home: "Brazil", away: "France", stadium: "Maracana", channel: "Setanta Sports" }
+  ];
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const hScore = Math.floor(Math.random() * 4);
+  const aScore = Math.floor(Math.random() * 4);
+  const item = { id: Date.now(), ...pick, date: getTodayDateStr(), time: "19:00", status: "finished", homeScore: hScore, awayScore: aScore };
+  matches.push(item);
+  calculatePoints();
+  saveAll();
+  refreshAllViews();
+  alert(`Qo'shildi: ${item.home} ${hScore}:${aScore} ${item.away}`);
+}
+
+function restoreDefaultMatches() {
+  if (!confirm("Boshlang'ich o'yinlar yuklansinmi?")) return;
+  matches = buildDefaultMatches();
+  calculatePoints();
+  saveAll();
+  refreshAllViews();
+}
+
+function addMatch() {
+  const type = document.getElementById("matchType").value;
+  const status = document.getElementById("initialStatus").value;
+  const home = document.getElementById("team1").value.trim();
+  const away = document.getElementById("team2").value.trim();
+  const date = document.getElementById("matchDate").value;
+  const time = document.getElementById("matchTime").value;
+  const stadium = document.getElementById("matchStadium").value.trim() || "Aniqlashtirilmagan";
+  const channel = document.getElementById("matchChannel").value.trim() || "Aniqlashtirilmagan";
+  const s1 = document.getElementById("initScore1").value;
+  const s2 = document.getElementById("initScore2").value;
+
+  if (!home || !away || !date || !time) { alert("Jamoalar, sana va vaqtni kiriting!"); return; }
+
+  let homeScore = null, awayScore = null;
+  if (status === "finished" || status === "live") {
+    homeScore = s1 === "" ? 0 : Number(s1);
+    awayScore = s2 === "" ? 0 : Number(s2);
+  } else if (s1 !== "" && s2 !== "") {
+    homeScore = Number(s1);
+    awayScore = Number(s2);
+  }
+
+  matches.push({ id: Date.now(), type, home, away, date, time, stadium, channel, status, homeScore, awayScore });
+  if (status === "finished") calculatePoints();
+  saveAll();
+  refreshAllViews();
+  alert("Yangi o'yin qo'shildi!");
+}
+
+function saveResult() {
+  const id = Number(document.getElementById("resultSelect").value);
+  const h = document.getElementById("score1").value;
+  const a = document.getElementById("score2").value;
+  const status = document.getElementById("resultStatus").value;
+  if (h === "" || a === "") { alert("Hisobni kiriting!"); return; }
+
+  const home = Number(h), away = Number(a);
+  if (!Number.isInteger(home) || !Number.isInteger(away) || home < 0 || away < 0 || home > 30 || away > 30) {
+    alert("Hisob 0 dan 30 gacha bo'lishi kerak!");
+    return;
+  }
+
+  const m = matches.find(x => x.id === id);
+  if (!m) return;
+  m.homeScore = home;
+  m.awayScore = away;
+  m.status = status;
+  if (status === "finished") calculatePoints();
+  saveAll();
+  refreshAllViews();
+  alert("Natija saqlandi!");
+}
+
+function editMatch() {
+  const id = Number(document.getElementById("editSelect").value);
+  const m = matches.find(x => x.id === id);
+  if (!m) return;
+  const channel = document.getElementById("editChannel").value.trim();
+  const time = document.getElementById("editTime").value;
+  if (channel) m.channel = channel;
+  if (time) m.time = time;
+  saveAll();
+  refreshAllViews();
+  alert("Ma'lumotlar yangilandi!");
+}
+
+function deleteMatch() {
+  const id = Number(document.getElementById("deleteSelect").value);
+  const m = matches.find(x => x.id === id);
+  if (!m || !confirm(`${m.home} — ${m.away} o'chirilsinmi?`)) return;
+  matches = matches.filter(x => x.id !== id);
+  Object.keys(predictions).forEach(name => delete predictions[name]?.[id]);
+  saveAll();
+  refreshAllViews();
+  alert("O'yin o'chirildi!");
+}
+
+function refreshAllViews() {
+  showHome();
+  showCalendar();
+  showPredictions();
+  showRanking();
+  refreshAdmin();
+}
+
+window.openTab = openTab;
+window.goCalendar = goCalendar;
+window.setFilter = setFilter;
+window.setStatusFilter = setStatusFilter;
+window.loginUser = loginUser;
+window.adminLogin = adminLogin;
+window.addAutoMatchAndScore = addAutoMatchAndScore;
+window.addRandomMatch = addRandomMatch;
+window.restoreDefaultMatches = restoreDefaultMatches;
+window.addMatch = addMatch;
+window.saveResult = saveResult;
+window.editMatch = editMatch;
+window.deleteMatch = deleteMatch;
+
+setInterval(() => {
+  syncMatchStates();
+  if (!document.getElementById("predict").classList.contains("hidden")) showPredictions();
+}, 3000);
+
+initFirebase();
+syncMatchStates();
+refreshAllViews();
 </script>
 
 </body>
 </html>
-
-
