@@ -757,3 +757,225 @@ function calculateUserPoints(userName) {
 
   return points;
 }
+function adminLogin() {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value.trim();
+  const msg = document.getElementById("adminMessage");
+
+  // Sinov uchun standart login/parol (xohlasangiz o'zgartiring)
+  if (email === "admin@uzfootball.uz" && password === "12345") {
+    isAdmin = true;
+    msg.textContent = "✅ Admin sifatida kirdingiz.";
+    document.getElementById("adminLogout").classList.remove("hidden");
+    document.getElementById("adminPanel").classList.remove("hidden");
+    renderAdminPanel();
+  } else {
+    msg.textContent = "❌ Email yoki parol noto'g'ri! (Sinov: admin@uzfootball.uz / 12345)";
+  }
+}
+
+function adminLogout() {
+  isAdmin = false;
+  document.getElementById("adminPassword").value = "";
+  document.getElementById("adminMessage").textContent = "Tizimdan chiqdingiz.";
+  document.getElementById("adminLogout").classList.add("hidden");
+  document.getElementById("adminPanel").classList.add("hidden");
+}
+
+function renderAdminPanel() {
+  const panel = document.getElementById("adminPanel");
+  panel.innerHTML = `
+    <hr style="border-color: var(--border); margin: 18px 0;">
+    <h3>➕ Yangi o'yin qo'shish</h3>
+    <div class="grid-2">
+      <input id="newTournament" class="input" placeholder="Turnir (masalan: Superliga)">
+      <select id="newType" class="input">
+        <option value="club">Klublar</option>
+        <option value="national">Terma jamoalar</option>
+      </select>
+      <input id="newHome" class="input" placeholder="Mezbon jamoa">
+      <input id="newAway" class="input" placeholder="Mehmon jamoa">
+      <input id="newDate" class="input" placeholder="Sana va vaqt (2026-12-10 20:00)">
+      <input id="newStadium" class="input" placeholder="Stadion">
+      <select id="newStatus" class="input">
+        <option value="upcoming">Kutilmoqda</option>
+        <option value="live">Jonli</option>
+        <option value="finished">Yakunlangan</option>
+      </select>
+    </div>
+    <button class="btn gold" onclick="addMatch()">O'yinni qo'shish</button>
+
+    <h3 style="margin-top: 24px;">🛠 Mavjud o'yinlarni boshqarish</h3>
+    <div id="adminMatchesList"></div>
+  `;
+  renderAdminMatchesList();
+}
+
+function addMatch() {
+  const tournament = document.getElementById("newTournament").value.trim();
+  const type = document.getElementById("newType").value;
+  const home = document.getElementById("newHome").value.trim();
+  const away = document.getElementById("newAway").value.trim();
+  const date = document.getElementById("newDate").value.trim() || "2026-12-15 18:00";
+  const stadium = document.getElementById("newStadium").value.trim() || "Markaziy stadion";
+  const status = document.getElementById("newStatus").value;
+
+  if (!tournament || !home || !away) {
+    alert("Turnir va ikkala jamoa nomini kiriting!");
+    return;
+  }
+
+  const newId = matches.length ? Math.max(...matches.map(m => m.id)) + 1 : 1;
+  matches.unshift({
+    id: newId,
+    type,
+    tournament,
+    home,
+    away,
+    homeScore: 0,
+    awayScore: 0,
+    date,
+    stadium,
+    status
+  });
+
+  saveData();
+  renderAll();
+  alert("Yangi o'yin qo'shildi!");
+}
+
+function updateMatch(id) {
+  const match = matches.find(m => m.id === id);
+  if (!match) return;
+
+  match.homeScore = parseInt(document.getElementById(`edit-h-${id}`).value, 10) || 0;
+  match.awayScore = parseInt(document.getElementById(`edit-a-${id}`).value, 10) || 0;
+  match.status = document.getElementById(`edit-st-${id}`).value;
+
+  saveData();
+  renderAll();
+  alert("O'yin natijasi yangilandi!");
+}
+
+function deleteMatch(id) {
+  matches = matches.filter(m => m.id !== id);
+  predictions = predictions.filter(p => p.matchId !== id);
+  saveData();
+  renderAll();
+}
+
+function renderAdminMatchesList() {
+  const container = document.getElementById("adminMatchesList");
+  if (!container) return;
+
+  container.innerHTML = matches.map(m => `
+    <div class="match-card">
+      <strong>${m.home} — ${m.away}</strong> (${m.tournament})
+      <div class="grid-2" style="margin-top: 10px;">
+        <input id="edit-h-${m.id}" class="input" type="number" min="0" value="${m.homeScore}">
+        <input id="edit-a-${m.id}" class="input" type="number" min="0" value="${m.awayScore}">
+        <select id="edit-st-${m.id}" class="input">
+          <option value="upcoming" ${m.status === "upcoming" ? "selected" : ""}>Kutilmoqda</option>
+          <option value="live" ${m.status === "live" ? "selected" : ""}>Jonli</option>
+          <option value="finished" ${m.status === "finished" ? "selected" : ""}>Yakunlangan</option>
+        </select>
+      </div>
+      <button class="btn" onclick="updateMatch(${m.id})">Saqlash</button>
+      <button class="btn red" onclick="deleteMatch(${m.id})">O'chirish</button>
+    </div>
+  `).join("");
+}
+
+function renderStats() {
+  document.getElementById("totalMatches").textContent = matches.length;
+  const uniqueUsers = new Set(predictions.map(p => p.user));
+  if (currentUser) uniqueUsers.add(currentUser);
+  document.getElementById("totalUsers").textContent = uniqueUsers.size;
+  document.getElementById("totalPredictions").textContent = predictions.length;
+  document.getElementById("finishedMatches").textContent = matches.filter(m => m.status === "finished").length;
+}
+
+function renderHome() {
+  const homeContainer = document.getElementById("homeMatches");
+  homeContainer.innerHTML = matches.slice(0, 2).map(createMatchCard).join("") || `<p class="note">Hozircha o'yinlar yo'q.</p>`;
+}
+
+function renderCalendar() {
+  const list = document.getElementById("calendarList");
+  const filtered = matches.filter(m => {
+    const typeOk = currentTypeFilter === "all" || m.type === currentTypeFilter;
+    const statusOk = currentStatusFilter === "all" || m.status === currentStatusFilter;
+    return typeOk && statusOk;
+  });
+
+  list.innerHTML = filtered.map(createMatchCard).join("") || `<p class="note">Tanlangan filtr bo'yicha o'yin topilmadi.</p>`;
+}
+
+function renderPredictTab() {
+  const userInput = document.getElementById("username");
+  const infoBox = document.getElementById("profileInfo");
+  const listBox = document.getElementById("predictionList");
+
+  if (currentUser) {
+    userInput.value = currentUser;
+    infoBox.innerHTML = `<p class="note">Foydalanuvchi: <strong>${currentUser}</strong> | Ochkolar: <strong>${calculateUserPoints(currentUser)}</strong></p>`;
+  } else {
+    infoBox.innerHTML = `<p class="note">Bashorat qilish uchun ismingizni kiriting.</p>`;
+  }
+
+  listBox.innerHTML = matches.map(m => {
+    const existing = predictions.find(p => p.user === currentUser && p.matchId === m.id);
+    const hVal = existing ? existing.homePred : "";
+    const aVal = existing ? existing.awayPred : "";
+    const disabledAttr = m.status === "finished" ? "disabled" : "";
+
+    return `
+      <div class="match-card">
+        <div class="match-top">
+          <span>${m.tournament}</span>
+          <span>${m.home} vs ${m.away}</span>
+        </div>
+        <div class="grid-2">
+          <input id="pred-home-${m.id}" class="input" type="number" min="0" placeholder="${m.home} goli" value="${hVal}" ${disabledAttr}>
+          <input id="pred-away-${m.id}" class="input" type="number" min="0" placeholder="${m.away} goli" value="${aVal}" ${disabledAttr}>
+        </div>
+        <button class="btn" onclick="savePrediction(${m.id})" ${disabledAttr}>
+          ${m.status === "finished" ? "O'yin yakunlangan" : "Bashoratni saqlash"}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderRanking() {
+  const listBox = document.getElementById("rankingList");
+  const users = [...new Set(predictions.map(p => p.user))];
+
+  if (!users.length) {
+    listBox.innerHTML = `<p class="note">Hozircha bashoratlar va reyting mavjud emas.</p>`;
+    return;
+  }
+
+  const ranked = users
+    .map(u => ({ name: u, pts: calculateUserPoints(u) }))
+    .sort((a, b) => b.pts - a.pts);
+
+  listBox.innerHTML = ranked.map((r, idx) => `
+    <div class="match-card" style="display:flex;justify-content:space-between;align-items:center;">
+      <span><strong>#${idx + 1}</strong> ${r.name}</span>
+      <span class="status">⭐ ${r.pts} ochko</span>
+    </div>
+  `).join("");
+}
+
+function renderAll() {
+  renderStats();
+  renderHome();
+  renderCalendar();
+  renderPredictTab();
+  renderRanking();
+  if (isAdmin) renderAdminMatchesList();
+}
+
+// Sahifa ochilganda ishga tushirish
+renderAll();
