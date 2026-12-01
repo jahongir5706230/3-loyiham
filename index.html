@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -362,23 +361,23 @@ footer h3 {
 </header>
 
 <nav>
-  <button class="active" onclick="openTab('home',this)">
+  <button type="button" class="active" onclick="openTab('home', this)">
     🏠 Bosh sahifa
   </button>
 
-  <button onclick="openTab('calendar',this)">
+  <button type="button" onclick="openTab('calendar', this)">
     ⚽ O'yinlar
   </button>
 
-  <button onclick="openTab('predict',this)">
+  <button type="button" onclick="openTab('predict', this)">
     🎯 Bashorat
   </button>
 
-  <button onclick="openTab('ranking',this)">
+  <button type="button" onclick="openTab('ranking', this)">
     🏆 Reyting
   </button>
 
-  <button onclick="openTab('admin',this)">
+  <button type="button" onclick="openTab('admin', this)">
     🔐 Admin
   </button>
 </nav>
@@ -386,7 +385,6 @@ footer h3 {
 <main class="container">
 
   <div id="home" class="tab">
-
     <div class="hero">
       <h2>Futbol olamiga xush kelibsiz!</h2>
       <p>
@@ -401,17 +399,14 @@ footer h3 {
         <strong id="totalMatches">0</strong>
         <span>Jami o'yinlar</span>
       </div>
-
       <div class="stat">
         <strong id="totalUsers">0</strong>
         <span>Foydalanuvchilar</span>
       </div>
-
       <div class="stat">
         <strong id="totalPredictions">0</strong>
         <span>Bashoratlar</span>
       </div>
-
       <div class="stat">
         <strong id="finishedMatches">0</strong>
         <span>Yakunlangan</span>
@@ -420,133 +415,75 @@ footer h3 {
 
     <div class="section">
       <h2>🔥 So'nggi qo'shilgan o'yinlar</h2>
-
       <div id="homeMatches"></div>
-
-      <button class="btn" onclick="goCalendar()">
+      <button type="button" class="btn" onclick="goCalendar()">
         Barcha o'yinlar →
       </button>
     </div>
-
   </div>
 
   <div id="calendar" class="tab hidden">
-
     <div class="section">
       <h2>⚽ O'yinlar taqvimi</h2>
 
       <div class="filters">
-        <button class="active"
-          onclick="setFilter('all',this)">Barchasi</button>
-
-        <button onclick="setFilter('club',this)">
-          Klublar
-        </button>
-
-        <button onclick="setFilter('national',this)">
-          Terma jamoalar
-        </button>
+        <button type="button" class="active" onclick="setFilter('all', this)">Barchasi</button>
+        <button type="button" onclick="setFilter('club', this)">Klublar</button>
+        <button type="button" onclick="setFilter('national', this)">Terma jamoalar</button>
       </div>
 
       <div class="filters">
-        <button class="active"
-          onclick="setStatusFilter('all',this)">
-          Barchasi
-        </button>
-
-        <button onclick="setStatusFilter('upcoming',this)">
-          Kutilmoqda
-        </button>
-
-        <button onclick="setStatusFilter('live',this)">
-          Jonli
-        </button>
-
-        <button onclick="setStatusFilter('finished',this)">
-          Yakunlangan
-        </button>
+        <button type="button" class="active" onclick="setStatusFilter('all', this)">Barchasi</button>
+        <button type="button" onclick="setStatusFilter('upcoming', this)">Kutilmoqda</button>
+        <button type="button" onclick="setStatusFilter('live', this)">Jonli</button>
+        <button type="button" onclick="setStatusFilter('finished', this)">Yakunlangan</button>
       </div>
 
       <div id="calendarList"></div>
     </div>
-
   </div>
 
   <div id="predict" class="tab hidden">
-
     <div class="section">
       <h2>🎯 Hisobni bashorat qiling</h2>
-
       <p class="note">
         Aniq hisob: 3 ochko.
         G'olibni topish: 1 ochko.
       </p>
 
       <div class="profile">
-        <input id="username"
-          class="input"
-          maxlength="25"
-          placeholder="Ismingizni kiriting">
-
-        <button class="btn" onclick="loginUser()">
-          Kirish
-        </button>
-
+        <input id="username" class="input" maxlength="25" placeholder="Ismingizni kiriting">
+        <button type="button" class="btn" onclick="loginUser()">Kirish</button>
         <div id="profileInfo"></div>
       </div>
 
       <div id="predictionList"></div>
     </div>
-
   </div>
 
   <div id="ranking" class="tab hidden">
-
     <div class="section">
       <h2>🏆 Foydalanuvchilar reytingi</h2>
-
       <div id="rankingList"></div>
     </div>
-
   </div>
 
   <div id="admin" class="tab hidden">
-
     <div class="section">
       <h2>🔐 Administrator</h2>
-
       <p class="note">
-        Administrator hisobingiz orqali kiring.
+        Administrator hisobingiz orqali kiring (Sinov: <b>admin@uzfootball.uz</b> / <b>12345</b>).
       </p>
 
-      <input id="adminEmail"
-        class="input"
-        type="email"
-        placeholder="Admin email">
+      <input id="adminEmail" class="input" type="email" placeholder="Admin email">
+      <input id="adminPassword" class="input" type="password" placeholder="Admin paroli">
 
-      <input id="adminPassword"
-        class="input"
-        type="password"
-        placeholder="Admin paroli">
-
-      <button class="btn" onclick="adminLogin()">
-        Admin sifatida kirish
-      </button>
-
-      <button class="btn red hidden"
-        id="adminLogout"
-        onclick="adminLogout()">
-        Chiqish
-      </button>
+      <button type="button" class="btn" onclick="adminLogin()">Admin sifatida kirish</button>
+      <button type="button" class="btn red hidden" id="adminLogout" onclick="adminLogout()">Chiqish</button>
 
       <p id="adminMessage" class="note"></p>
-
-      <div id="adminPanel" class="hidden">
-        <!-- 3-qismda davom etadi -->
-      </div>
-
+      <div id="adminPanel" class="hidden"></div>
     </div>
-
   </div>
 
 </main>
@@ -555,12 +492,13 @@ footer h3 {
   <h3>⚽ UZ FOOTBALL</h3>
   <p>© 2026 Barcha huquqlar himoyalangan</p>
 </footer>
+
+<script>
 let currentUser = localStorage.getItem("uzf_user") || "";
 let currentTypeFilter = "all";
 let currentStatusFilter = "all";
 let isAdmin = false;
 
-// Boshlang'ich sinov ma'lumotlari (keyin haqiqiy baza bilan almashtirasiz)
 let matches = JSON.parse(localStorage.getItem("uzf_matches")) || [
   {
     id: 1,
@@ -607,46 +545,43 @@ function saveData() {
   localStorage.setItem("uzf_predictions", JSON.stringify(predictions));
 }
 
-// Baza holati ko'rsatkichi
 document.getElementById("dbStatusBadge").textContent = "✅ Mahalliy xotira (LocalStorage) faol";
 
-// Tablarni almashtirish tugmasi
 function openTab(tabId, btnElement) {
   document.querySelectorAll(".tab").forEach(tab => tab.classList.add("hidden"));
-  document.getElementById(tabId).classList.remove("hidden");
+  const targetTab = document.getElementById(tabId);
+  if (targetTab) targetTab.classList.remove("hidden");
 
   document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
   if (btnElement) {
     btnElement.classList.add("active");
-  } else {
-    const targetBtn = document.querySelector(`nav button[onclick*="'${tabId}'"]`);
-    if (targetBtn) targetBtn.classList.add("active");
   }
-
   renderAll();
 }
 
-// "Barcha o'yinlar ->" tugmasi
 function goCalendar() {
-  const calendarBtn = document.querySelector("nav button[onclick*='calendar']");
+  const calendarBtn = document.querySelectorAll("nav button")[1];
   openTab("calendar", calendarBtn);
 }
 
-// Turnir turi filtri tugmalari (Barchasi / Klublar / Terma jamoalar)
 function setFilter(type, btnElement) {
   currentTypeFilter = type;
-  btnElement.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
-  btnElement.classList.add("active");
+  if (btnElement && btnElement.parentElement) {
+    btnElement.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+    btnElement.classList.add("active");
+  }
   renderCalendar();
 }
 
-// O'yin holati filtri tugmalari (Barchasi / Kutilmoqda / Jonli / Yakunlangan)
 function setStatusFilter(status, btnElement) {
   currentStatusFilter = status;
-  btnElement.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
-  btnElement.classList.add("active");
+  if (btnElement && btnElement.parentElement) {
+    btnElement.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+    btnElement.classList.add("active");
+  }
   renderCalendar();
 }
+
 function getBadgeText(teamName) {
   return teamName.trim().slice(0, 2).toUpperCase();
 }
@@ -670,312 +605,4 @@ function createMatchCard(m) {
           <div class="team-badge">${getBadgeText(m.home)}</div>
           <span>${m.home}</span>
         </div>
-        <div class="score">${m.homeScore} : ${m.awayScore}</div>
-        <div class="team">
-          <div class="team-badge">${getBadgeText(m.away)}</div>
-          <span>${m.away}</span>
-        </div>
-      </div>
-      <div class="match-info">
-        <span>🏟 ${m.stadium}</span>
-        <span class="status ${st.cls}">${st.text}</span>
-      </div>
-    </div>
-  `;
-}
-
-// Foydalanuvchi kirish tugmasi
-function loginUser() {
-  const input = document.getElementById("username");
-  const name = input.value.trim();
-  if (!name) {
-    alert("Iltimos, ismingizni kiriting!");
-    return;
-  }
-  currentUser = name;
-  localStorage.setItem("uzf_user", currentUser);
-  renderPredictTab();
-  renderStats();
-}
-
-// Bashoratni saqlash tugmasi
-function savePrediction(matchId) {
-  if (!currentUser) {
-    alert("Avval ismingizni kiritib tizimga kiring!");
-    return;
-  }
-
-  const hInput = document.getElementById(`pred-home-${matchId}`);
-  const aInput = document.getElementById(`pred-away-${matchId}`);
-  const homePred = parseInt(hInput.value, 10);
-  const awayPred = parseInt(aInput.value, 10);
-
-  if (isNaN(homePred) || isNaN(awayPred) || homePred < 0 || awayPred < 0) {
-    alert("To'g'ri hisob kiriting (0 yoki undan katta son)!");
-    return;
-  }
-
-  const existingIndex = predictions.findIndex(
-    p => p.user === currentUser && p.matchId === matchId
-  );
-
-  const item = { user: currentUser, matchId, homePred, awayPred };
-  if (existingIndex >= 0) {
-    predictions[existingIndex] = item;
-  } else {
-    predictions.push(item);
-  }
-
-  saveData();
-  renderPredictTab();
-  renderRanking();
-  renderStats();
-  alert("Bashoratingiz saqlandi!");
-}
-
-function calculateUserPoints(userName) {
-  let points = 0;
-  const userPreds = predictions.filter(p => p.user === userName);
-
-  userPreds.forEach(p => {
-    const match = matches.find(m => m.id === p.matchId);
-    if (!match || match.status !== "finished") return;
-
-    const actualH = Number(match.homeScore);
-    const actualA = Number(match.awayScore);
-
-    if (p.homePred === actualH && p.awayPred === actualA) {
-      points += 3; // Aniq hisob
-    } else {
-      const predDiff = p.homePred - p.awayPred;
-      const actualDiff = actualH - actualA;
-      if ((predDiff > 0 && actualDiff > 0) || (predDiff < 0 && actualDiff < 0) || (predDiff === 0 && actualDiff === 0)) {
-        points += 1; // G'olib yoki durangni topish
-      }
-    }
-  });
-
-  return points;
-}
-function adminLogin() {
-  const email = document.getElementById("adminEmail").value.trim();
-  const password = document.getElementById("adminPassword").value.trim();
-  const msg = document.getElementById("adminMessage");
-
-  // Sinov uchun standart login/parol (xohlasangiz o'zgartiring)
-  if (email === "admin@uzfootball.uz" && password === "12345") {
-    isAdmin = true;
-    msg.textContent = "✅ Admin sifatida kirdingiz.";
-    document.getElementById("adminLogout").classList.remove("hidden");
-    document.getElementById("adminPanel").classList.remove("hidden");
-    renderAdminPanel();
-  } else {
-    msg.textContent = "❌ Email yoki parol noto'g'ri! (Sinov: admin@uzfootball.uz / 12345)";
-  }
-}
-
-function adminLogout() {
-  isAdmin = false;
-  document.getElementById("adminPassword").value = "";
-  document.getElementById("adminMessage").textContent = "Tizimdan chiqdingiz.";
-  document.getElementById("adminLogout").classList.add("hidden");
-  document.getElementById("adminPanel").classList.add("hidden");
-}
-
-function renderAdminPanel() {
-  const panel = document.getElementById("adminPanel");
-  panel.innerHTML = `
-    <hr style="border-color: var(--border); margin: 18px 0;">
-    <h3>➕ Yangi o'yin qo'shish</h3>
-    <div class="grid-2">
-      <input id="newTournament" class="input" placeholder="Turnir (masalan: Superliga)">
-      <select id="newType" class="input">
-        <option value="club">Klublar</option>
-        <option value="national">Terma jamoalar</option>
-      </select>
-      <input id="newHome" class="input" placeholder="Mezbon jamoa">
-      <input id="newAway" class="input" placeholder="Mehmon jamoa">
-      <input id="newDate" class="input" placeholder="Sana va vaqt (2026-12-10 20:00)">
-      <input id="newStadium" class="input" placeholder="Stadion">
-      <select id="newStatus" class="input">
-        <option value="upcoming">Kutilmoqda</option>
-        <option value="live">Jonli</option>
-        <option value="finished">Yakunlangan</option>
-      </select>
-    </div>
-    <button class="btn gold" onclick="addMatch()">O'yinni qo'shish</button>
-
-    <h3 style="margin-top: 24px;">🛠 Mavjud o'yinlarni boshqarish</h3>
-    <div id="adminMatchesList"></div>
-  `;
-  renderAdminMatchesList();
-}
-
-function addMatch() {
-  const tournament = document.getElementById("newTournament").value.trim();
-  const type = document.getElementById("newType").value;
-  const home = document.getElementById("newHome").value.trim();
-  const away = document.getElementById("newAway").value.trim();
-  const date = document.getElementById("newDate").value.trim() || "2026-12-15 18:00";
-  const stadium = document.getElementById("newStadium").value.trim() || "Markaziy stadion";
-  const status = document.getElementById("newStatus").value;
-
-  if (!tournament || !home || !away) {
-    alert("Turnir va ikkala jamoa nomini kiriting!");
-    return;
-  }
-
-  const newId = matches.length ? Math.max(...matches.map(m => m.id)) + 1 : 1;
-  matches.unshift({
-    id: newId,
-    type,
-    tournament,
-    home,
-    away,
-    homeScore: 0,
-    awayScore: 0,
-    date,
-    stadium,
-    status
-  });
-
-  saveData();
-  renderAll();
-  alert("Yangi o'yin qo'shildi!");
-}
-
-function updateMatch(id) {
-  const match = matches.find(m => m.id === id);
-  if (!match) return;
-
-  match.homeScore = parseInt(document.getElementById(`edit-h-${id}`).value, 10) || 0;
-  match.awayScore = parseInt(document.getElementById(`edit-a-${id}`).value, 10) || 0;
-  match.status = document.getElementById(`edit-st-${id}`).value;
-
-  saveData();
-  renderAll();
-  alert("O'yin natijasi yangilandi!");
-}
-
-function deleteMatch(id) {
-  matches = matches.filter(m => m.id !== id);
-  predictions = predictions.filter(p => p.matchId !== id);
-  saveData();
-  renderAll();
-}
-
-function renderAdminMatchesList() {
-  const container = document.getElementById("adminMatchesList");
-  if (!container) return;
-
-  container.innerHTML = matches.map(m => `
-    <div class="match-card">
-      <strong>${m.home} — ${m.away}</strong> (${m.tournament})
-      <div class="grid-2" style="margin-top: 10px;">
-        <input id="edit-h-${m.id}" class="input" type="number" min="0" value="${m.homeScore}">
-        <input id="edit-a-${m.id}" class="input" type="number" min="0" value="${m.awayScore}">
-        <select id="edit-st-${m.id}" class="input">
-          <option value="upcoming" ${m.status === "upcoming" ? "selected" : ""}>Kutilmoqda</option>
-          <option value="live" ${m.status === "live" ? "selected" : ""}>Jonli</option>
-          <option value="finished" ${m.status === "finished" ? "selected" : ""}>Yakunlangan</option>
-        </select>
-      </div>
-      <button class="btn" onclick="updateMatch(${m.id})">Saqlash</button>
-      <button class="btn red" onclick="deleteMatch(${m.id})">O'chirish</button>
-    </div>
-  `).join("");
-}
-
-function renderStats() {
-  document.getElementById("totalMatches").textContent = matches.length;
-  const uniqueUsers = new Set(predictions.map(p => p.user));
-  if (currentUser) uniqueUsers.add(currentUser);
-  document.getElementById("totalUsers").textContent = uniqueUsers.size;
-  document.getElementById("totalPredictions").textContent = predictions.length;
-  document.getElementById("finishedMatches").textContent = matches.filter(m => m.status === "finished").length;
-}
-
-function renderHome() {
-  const homeContainer = document.getElementById("homeMatches");
-  homeContainer.innerHTML = matches.slice(0, 2).map(createMatchCard).join("") || `<p class="note">Hozircha o'yinlar yo'q.</p>`;
-}
-
-function renderCalendar() {
-  const list = document.getElementById("calendarList");
-  const filtered = matches.filter(m => {
-    const typeOk = currentTypeFilter === "all" || m.type === currentTypeFilter;
-    const statusOk = currentStatusFilter === "all" || m.status === currentStatusFilter;
-    return typeOk && statusOk;
-  });
-
-  list.innerHTML = filtered.map(createMatchCard).join("") || `<p class="note">Tanlangan filtr bo'yicha o'yin topilmadi.</p>`;
-}
-
-function renderPredictTab() {
-  const userInput = document.getElementById("username");
-  const infoBox = document.getElementById("profileInfo");
-  const listBox = document.getElementById("predictionList");
-
-  if (currentUser) {
-    userInput.value = currentUser;
-    infoBox.innerHTML = `<p class="note">Foydalanuvchi: <strong>${currentUser}</strong> | Ochkolar: <strong>${calculateUserPoints(currentUser)}</strong></p>`;
-  } else {
-    infoBox.innerHTML = `<p class="note">Bashorat qilish uchun ismingizni kiriting.</p>`;
-  }
-
-  listBox.innerHTML = matches.map(m => {
-    const existing = predictions.find(p => p.user === currentUser && p.matchId === m.id);
-    const hVal = existing ? existing.homePred : "";
-    const aVal = existing ? existing.awayPred : "";
-    const disabledAttr = m.status === "finished" ? "disabled" : "";
-
-    return `
-      <div class="match-card">
-        <div class="match-top">
-          <span>${m.tournament}</span>
-          <span>${m.home} vs ${m.away}</span>
-        </div>
-        <div class="grid-2">
-          <input id="pred-home-${m.id}" class="input" type="number" min="0" placeholder="${m.home} goli" value="${hVal}" ${disabledAttr}>
-          <input id="pred-away-${m.id}" class="input" type="number" min="0" placeholder="${m.away} goli" value="${aVal}" ${disabledAttr}>
-        </div>
-        <button class="btn" onclick="savePrediction(${m.id})" ${disabledAttr}>
-          ${m.status === "finished" ? "O'yin yakunlangan" : "Bashoratni saqlash"}
-        </button>
-      </div>
-    `;
-  }).join("");
-}
-
-function renderRanking() {
-  const listBox = document.getElementById("rankingList");
-  const users = [...new Set(predictions.map(p => p.user))];
-
-  if (!users.length) {
-    listBox.innerHTML = `<p class="note">Hozircha bashoratlar va reyting mavjud emas.</p>`;
-    return;
-  }
-
-  const ranked = users
-    .map(u => ({ name: u, pts: calculateUserPoints(u) }))
-    .sort((a, b) => b.pts - a.pts);
-
-  listBox.innerHTML = ranked.map((r, idx) => `
-    <div class="match-card" style="display:flex;justify-content:space-between;align-items:center;">
-      <span><strong>#${idx + 1}</strong> ${r.name}</span>
-      <span class="status">⭐ ${r.pts} ochko</span>
-    </div>
-  `).join("");
-}
-
-function renderAll() {
-  renderStats();
-  renderHome();
-  renderCalendar();
-  renderPredictTab();
-  renderRanking();
-  if (isAdmin) renderAdminMatchesList();
-}
-
-// Sahifa ochilganda ishga tushirish
-renderAll();
+        <div class="score">${m.homeScore} :${m.away
