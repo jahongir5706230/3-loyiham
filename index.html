@@ -141,6 +141,11 @@ nav button.active {
   margin-bottom: 18px;
 }
 
+.section h3 {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
@@ -320,6 +325,18 @@ nav button.active {
   margin: 10px 0;
 }
 
+.divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
+.rank-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .hidden {
   display: none !important;
 }
@@ -353,32 +370,32 @@ footer h3 {
 <body>
 
 <header>
-  <h1>⚽ UZ <span>FOOTBALL</span></h1>
-  <p>Futbol uchrashuvlari • Bashoratlar • Reyting</p>
+  <h1>&#9917; UZ <span>FOOTBALL</span></h1>
+  <p>Futbol uchrashuvlari &bull; Bashoratlar &bull; Reyting</p>
   <div id="dbStatusBadge" class="db-badge">
-    🔄 Baza ulanmoqda...
+    &#128260; Baza ulanmoqda...
   </div>
 </header>
 
 <nav>
   <button type="button" class="active" onclick="openTab('home', this)">
-    🏠 Bosh sahifa
+    &#127968; Bosh sahifa
   </button>
 
   <button type="button" onclick="openTab('calendar', this)">
-    ⚽ O'yinlar
+    &#9917; O'yinlar
   </button>
 
   <button type="button" onclick="openTab('predict', this)">
-    🎯 Bashorat
+    &#127919; Bashorat
   </button>
 
   <button type="button" onclick="openTab('ranking', this)">
-    🏆 Reyting
+    &#127942; Reyting
   </button>
 
   <button type="button" onclick="openTab('admin', this)">
-    🔐 Admin
+    &#128272; Admin
   </button>
 </nav>
 
@@ -414,17 +431,17 @@ footer h3 {
     </div>
 
     <div class="section">
-      <h2>🔥 So'nggi qo'shilgan o'yinlar</h2>
+      <h2>&#128293; So'nggi qo'shilgan o'yinlar</h2>
       <div id="homeMatches"></div>
       <button type="button" class="btn" onclick="goCalendar()">
-        Barcha o'yinlar →
+        Barcha o'yinlar &rarr;
       </button>
     </div>
   </div>
 
   <div id="calendar" class="tab hidden">
     <div class="section">
-      <h2>⚽ O'yinlar taqvimi</h2>
+      <h2>&#9917; O'yinlar taqvimi</h2>
 
       <div class="filters">
         <button type="button" class="active" onclick="setFilter('all', this)">Barchasi</button>
@@ -445,7 +462,7 @@ footer h3 {
 
   <div id="predict" class="tab hidden">
     <div class="section">
-      <h2>🎯 Hisobni bashorat qiling</h2>
+      <h2>&#127919; Hisobni bashorat qiling</h2>
       <p class="note">
         Aniq hisob: 3 ochko.
         G'olibni topish: 1 ochko.
@@ -463,146 +480,16 @@ footer h3 {
 
   <div id="ranking" class="tab hidden">
     <div class="section">
-      <h2>🏆 Foydalanuvchilar reytingi</h2>
+      <h2>&#127942; Foydalanuvchilar reytingi</h2>
       <div id="rankingList"></div>
     </div>
   </div>
 
   <div id="admin" class="tab hidden">
     <div class="section">
-      <h2>🔐 Administrator</h2>
+      <h2>&#128272; Administrator paneli</h2>
       <p class="note">
-        Administrator hisobingiz orqali kiring (Sinov: <b>admin@uzfootball.uz</b> / <b>12345</b>).
+        Admin kirish (ixtiyoriy): <b>admin@uzfootball.uz</b> / <b>12345</b>
       </p>
 
-      <input id="adminEmail" class="input" type="email" placeholder="Admin email">
-      <input id="adminPassword" class="input" type="password" placeholder="Admin paroli">
-
-      <button type="button" class="btn" onclick="adminLogin()">Admin sifatida kirish</button>
-      <button type="button" class="btn red hidden" id="adminLogout" onclick="adminLogout()">Chiqish</button>
-
-      <p id="adminMessage" class="note"></p>
-      <div id="adminPanel" class="hidden"></div>
-    </div>
-  </div>
-
-</main>
-
-<footer>
-  <h3>⚽ UZ FOOTBALL</h3>
-  <p>© 2026 Barcha huquqlar himoyalangan</p>
-</footer>
-
-<script>
-let currentUser = localStorage.getItem("uzf_user") || "";
-let currentTypeFilter = "all";
-let currentStatusFilter = "all";
-let isAdmin = false;
-
-let matches = JSON.parse(localStorage.getItem("uzf_matches")) || [
-  {
-    id: 1,
-    type: "national",
-    tournament: "JCh Saralashi",
-    home: "O'zbekiston",
-    away: "Qatar",
-    homeScore: 2,
-    awayScore: 1,
-    date: "2026-12-05 19:00",
-    stadium: "Bunyodkor stadioni",
-    status: "upcoming"
-  },
-  {
-    id: 2,
-    type: "club",
-    tournament: "Superliga",
-    home: "Paxtakor",
-    away: "Nasaf",
-    homeScore: 1,
-    awayScore: 1,
-    date: "2026-12-01 18:00",
-    stadium: "Paxtakor markaziy",
-    status: "live"
-  },
-  {
-    id: 3,
-    type: "club",
-    tournament: "Chempionlar Ligasi",
-    home: "Real Madrid",
-    away: "Manchester City",
-    homeScore: 3,
-    awayScore: 2,
-    date: "2026-11-28 23:59",
-    stadium: "Santiago Bernabeu",
-    status: "finished"
-  }
-];
-
-let predictions = JSON.parse(localStorage.getItem("uzf_predictions")) || [];
-
-function saveData() {
-  localStorage.setItem("uzf_matches", JSON.stringify(matches));
-  localStorage.setItem("uzf_predictions", JSON.stringify(predictions));
-}
-
-document.getElementById("dbStatusBadge").textContent = "✅ Mahalliy xotira (LocalStorage) faol";
-
-function openTab(tabId, btnElement) {
-  document.querySelectorAll(".tab").forEach(tab => tab.classList.add("hidden"));
-  const targetTab = document.getElementById(tabId);
-  if (targetTab) targetTab.classList.remove("hidden");
-
-  document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
-  if (btnElement) {
-    btnElement.classList.add("active");
-  }
-  renderAll();
-}
-
-function goCalendar() {
-  const calendarBtn = document.querySelectorAll("nav button")[1];
-  openTab("calendar", calendarBtn);
-}
-
-function setFilter(type, btnElement) {
-  currentTypeFilter = type;
-  if (btnElement && btnElement.parentElement) {
-    btnElement.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
-    btnElement.classList.add("active");
-  }
-  renderCalendar();
-}
-
-function setStatusFilter(status, btnElement) {
-  currentStatusFilter = status;
-  if (btnElement && btnElement.parentElement) {
-    btnElement.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
-    btnElement.classList.add("active");
-  }
-  renderCalendar();
-}
-
-function getBadgeText(teamName) {
-  return teamName.trim().slice(0, 2).toUpperCase();
-}
-
-function getStatusLabel(status) {
-  if (status === "live") return { text: "🔴 Jonli", cls: "live" };
-  if (status === "upcoming") return { text: "🕒 Kutilmoqda", cls: "upcoming" };
-  return { text: "✔ Yakunlangan", cls: "" };
-}
-
-function createMatchCard(m) {
-  const st = getStatusLabel(m.status);
-  return `
-    <div class="match-card">
-      <div class="match-top">
-        <span>🏆 ${m.tournament}</span>
-        <span>📅 ${m.date}</span>
-      </div>
-      <div class="teams">
-        <div class="team">
-          <div class="team-badge">${getBadgeText(m.home)}</div>
-          <span>${m.home}</span>
-        </div>
-        <div class="score">${m.homeScore} :${m.away
+      <input id="adminEmail" class="input" type="email" placeholder="Admin email
