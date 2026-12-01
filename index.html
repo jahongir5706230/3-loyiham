@@ -647,3 +647,113 @@ function setStatusFilter(status, btnElement) {
   btnElement.classList.add("active");
   renderCalendar();
 }
+function getBadgeText(teamName) {
+  return teamName.trim().slice(0, 2).toUpperCase();
+}
+
+function getStatusLabel(status) {
+  if (status === "live") return { text: "🔴 Jonli", cls: "live" };
+  if (status === "upcoming") return { text: "🕒 Kutilmoqda", cls: "upcoming" };
+  return { text: "✔ Yakunlangan", cls: "" };
+}
+
+function createMatchCard(m) {
+  const st = getStatusLabel(m.status);
+  return `
+    <div class="match-card">
+      <div class="match-top">
+        <span>🏆 ${m.tournament}</span>
+        <span>📅 ${m.date}</span>
+      </div>
+      <div class="teams">
+        <div class="team">
+          <div class="team-badge">${getBadgeText(m.home)}</div>
+          <span>${m.home}</span>
+        </div>
+        <div class="score">${m.homeScore} : ${m.awayScore}</div>
+        <div class="team">
+          <div class="team-badge">${getBadgeText(m.away)}</div>
+          <span>${m.away}</span>
+        </div>
+      </div>
+      <div class="match-info">
+        <span>🏟 ${m.stadium}</span>
+        <span class="status ${st.cls}">${st.text}</span>
+      </div>
+    </div>
+  `;
+}
+
+// Foydalanuvchi kirish tugmasi
+function loginUser() {
+  const input = document.getElementById("username");
+  const name = input.value.trim();
+  if (!name) {
+    alert("Iltimos, ismingizni kiriting!");
+    return;
+  }
+  currentUser = name;
+  localStorage.setItem("uzf_user", currentUser);
+  renderPredictTab();
+  renderStats();
+}
+
+// Bashoratni saqlash tugmasi
+function savePrediction(matchId) {
+  if (!currentUser) {
+    alert("Avval ismingizni kiritib tizimga kiring!");
+    return;
+  }
+
+  const hInput = document.getElementById(`pred-home-${matchId}`);
+  const aInput = document.getElementById(`pred-away-${matchId}`);
+  const homePred = parseInt(hInput.value, 10);
+  const awayPred = parseInt(aInput.value, 10);
+
+  if (isNaN(homePred) || isNaN(awayPred) || homePred < 0 || awayPred < 0) {
+    alert("To'g'ri hisob kiriting (0 yoki undan katta son)!");
+    return;
+  }
+
+  const existingIndex = predictions.findIndex(
+    p => p.user === currentUser && p.matchId === matchId
+  );
+
+  const item = { user: currentUser, matchId, homePred, awayPred };
+  if (existingIndex >= 0) {
+    predictions[existingIndex] = item;
+  } else {
+    predictions.push(item);
+  }
+
+  saveData();
+  renderPredictTab();
+  renderRanking();
+  renderStats();
+  alert("Bashoratingiz saqlandi!");
+}
+
+function calculateUserPoints(userName) {
+  let points = 0;
+  const userPreds = predictions.filter(p => p.user === userName);
+
+  userPreds.forEach(p => {
+    const match = matches.find(m => m.id === p.matchId);
+    if (!match || match.status !== "finished") return;
+
+    const actualH = Number(match.homeScore);
+    const actualA = Number(match.awayScore);
+
+    if (p.homePred === actualH && p.awayPred === actualA) {
+      points += 3; // Aniq hisob
+    } else {
+      const predDiff = p.homePred - p.awayPred;
+      const actualDiff = actualH - actualA;
+      if ((predDiff > 0 && actualDiff > 0) || (predDiff < 0 && actualDiff < 0) || (predDiff === 0 && actualDiff === 0)) {
+        points += 1; // G'olib yoki durangni topish
+      }
+    }
+  });
+
+  return points;
+}
