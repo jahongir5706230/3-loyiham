@@ -4,10 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UZ FOOTBALL</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
 <style>
 :root {
   --bg: #07111f;
@@ -36,7 +34,7 @@ body {
 }
 
 header {
-  background: linear-gradient(135deg,#064e3b,#07111f 70%);
+  background: linear-gradient(135deg, #064e3b, #07111f 70%);
   padding: 35px 15px;
   text-align: center;
   border-bottom: 1px solid var(--border);
@@ -112,8 +110,8 @@ nav button.active {
   padding: 35px 25px;
   border-radius: 22px;
   background:
-    radial-gradient(circle at 90% 20%,#10b98155,transparent 35%),
-    linear-gradient(120deg,#064e3b,#102238);
+    radial-gradient(circle at 90% 20%, #10b98155, transparent 35%),
+    linear-gradient(120deg, #064e3b, #102238);
   margin-bottom: 22px;
   border: 1px solid #17634e;
 }
@@ -148,7 +146,7 @@ nav button.active {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 14px;
   margin-bottom: 22px;
 }
@@ -213,7 +211,7 @@ nav button.active {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg,#059669,#164e63);
+  background: linear-gradient(135deg, #059669, #164e63);
   font-size: 17px;
 }
 
@@ -315,7 +313,7 @@ nav button.active {
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 10px;
 }
 
@@ -366,37 +364,20 @@ footer h3 {
 }
 </style>
 </head>
-
 <body>
 
 <header>
   <h1>&#9917; UZ <span>FOOTBALL</span></h1>
   <p>Futbol uchrashuvlari &bull; Bashoratlar &bull; Reyting</p>
-  <div id="dbStatusBadge" class="db-badge">
-    &#128260; Baza ulanmoqda...
-  </div>
+  <div id="dbStatusBadge" class="db-badge">&#128260; Baza ulanmoqda...</div>
 </header>
 
-<nav>
-  <button type="button" class="active" onclick="openTab('home', this)">
-    &#127968; Bosh sahifa
-  </button>
-
-  <button type="button" onclick="openTab('calendar', this)">
-    &#9917; O'yinlar
-  </button>
-
-  <button type="button" onclick="openTab('predict', this)">
-    &#127919; Bashorat
-  </button>
-
-  <button type="button" onclick="openTab('ranking', this)">
-    &#127942; Reyting
-  </button>
-
-  <button type="button" onclick="openTab('admin', this)">
-    &#128272; Admin
-  </button>
+<nav id="mainNav">
+  <button type="button" class="active" data-tab="home">&#127968; Bosh sahifa</button>
+  <button type="button" data-tab="calendar">&#9917; O'yinlar</button>
+  <button type="button" data-tab="predict">&#127919; Bashorat</button>
+  <button type="button" data-tab="ranking">&#127942; Reyting</button>
+  <button type="button" data-tab="admin">&#128272; Admin</button>
 </nav>
 
 <main class="container">
@@ -404,11 +385,7 @@ footer h3 {
   <div id="home" class="tab">
     <div class="hero">
       <h2>Futbol olamiga xush kelibsiz!</h2>
-      <p>
-        Eng qiziqarli futbol uchrashuvlari,
-        hisoblar va bashoratlar bir joyda.
-        Barcha o'yinlar umumiy bazada saqlanadi.
-      </p>
+      <p>Eng qiziqarli futbol uchrashuvlari, hisoblar va bashoratlar bir joyda. Barcha o'yinlar umumiy bazada saqlanadi.</p>
     </div>
 
     <div class="stats">
@@ -433,9 +410,7 @@ footer h3 {
     <div class="section">
       <h2>&#128293; So'nggi qo'shilgan o'yinlar</h2>
       <div id="homeMatches"></div>
-      <button type="button" class="btn" onclick="goCalendar()">
-        Barcha o'yinlar &rarr;
-      </button>
+      <button type="button" class="btn" id="goCalendarBtn">Barcha o'yinlar &rarr;</button>
     </div>
   </div>
 
@@ -443,17 +418,17 @@ footer h3 {
     <div class="section">
       <h2>&#9917; O'yinlar taqvimi</h2>
 
-      <div class="filters">
-        <button type="button" class="active" onclick="setFilter('all', this)">Barchasi</button>
-        <button type="button" onclick="setFilter('club', this)">Klublar</button>
-        <button type="button" onclick="setFilter('national', this)">Terma jamoalar</button>
+      <div class="filters" id="typeFilters">
+        <button type="button" class="active" data-type="all">Barchasi</button>
+        <button type="button" data-type="club">Klublar</button>
+        <button type="button" data-type="national">Terma jamoalar</button>
       </div>
 
-      <div class="filters">
-        <button type="button" class="active" onclick="setStatusFilter('all', this)">Barchasi</button>
-        <button type="button" onclick="setStatusFilter('upcoming', this)">Kutilmoqda</button>
-        <button type="button" onclick="setStatusFilter('live', this)">Jonli</button>
-        <button type="button" onclick="setStatusFilter('finished', this)">Yakunlangan</button>
+      <div class="filters" id="statusFilters">
+        <button type="button" class="active" data-status="all">Barchasi</button>
+        <button type="button" data-status="upcoming">Kutilmoqda</button>
+        <button type="button" data-status="live">Jonli</button>
+        <button type="button" data-status="finished">Yakunlangan</button>
       </div>
 
       <div id="calendarList"></div>
@@ -463,14 +438,11 @@ footer h3 {
   <div id="predict" class="tab hidden">
     <div class="section">
       <h2>&#127919; Hisobni bashorat qiling</h2>
-      <p class="note">
-        Aniq hisob: 3 ochko.
-        G'olibni topish: 1 ochko.
-      </p>
+      <p class="note">Aniq hisob: 3 ochko. G'olibni topish: 1 ochko.</p>
 
       <div class="profile">
         <input id="username" class="input" maxlength="25" placeholder="Ismingizni kiriting">
-        <button type="button" class="btn" onclick="loginUser()">Kirish</button>
+        <button type="button" class="btn" id="loginUserBtn">Kirish</button>
         <div id="profileInfo"></div>
       </div>
 
@@ -479,17 +451,3 @@ footer h3 {
   </div>
 
   <div id="ranking" class="tab hidden">
-    <div class="section">
-      <h2>&#127942; Foydalanuvchilar reytingi</h2>
-      <div id="rankingList"></div>
-    </div>
-  </div>
-
-  <div id="admin" class="tab hidden">
-    <div class="section">
-      <h2>&#128272; Administrator paneli</h2>
-      <p class="note">
-        Admin kirish (ixtiyoriy): <b>admin@uzfootball.uz</b> / <b>12345</b>
-      </p>
-
-      <input id="adminEmail" class="input" type="email" placeholder="Admin email
