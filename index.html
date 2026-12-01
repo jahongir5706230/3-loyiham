@@ -451,3 +451,623 @@ footer h3 {
   </div>
 
   <div id="ranking" class="tab hidden">
+    <div class="section">
+      <h2>&#127942; Foydalanuvchilar reytingi</h2>
+      <div id="rankingList"></div>
+    </div>
+  </div>
+
+  <div id="admin" class="tab hidden">
+    <div class="section">
+      <h2>&#128272; Administrator paneli</h2>
+      <p class="note">Admin paneliga kirish uchun maxfiy kodni kiriting (kod: <b>0904</b>).</p>
+
+      <input id="adminCodeInput" class="input" type="password" maxlength="10" placeholder="Admin panel kodini kiriting">
+      <button type="button" class="btn" id="adminLoginBtn">Panelni ochish</button>
+      <button type="button" class="btn red hidden" id="adminLogoutBtn">Chiqish</button>
+      <p id="adminMessage" class="note"></p>
+
+      <div id="adminProtectedArea" class="hidden">
+        <hr class="divider">
+
+        <h3>&#10133; Yangi o'yin qo'shish</h3>
+        <div class="grid-2">
+          <input id="newTournament" class="input" placeholder="Turnir (masalan: Superliga)">
+          <select id="newType" class="input">
+            <option value="club">Klublar</option>
+            <option value="national">Terma jamoalar</option>
+          </select>
+          <input id="newHome" class="input" placeholder="Mezbon jamoa">
+          <input id="newAway" class="input" placeholder="Mehmon jamoa">
+          <input id="newDate" class="input" placeholder="Sana va vaqt (2026-12-10 20:00)">
+          <input id="newStadium" class="input" placeholder="Stadion">
+          <select id="newStatus" class="input">
+            <option value="upcoming">Kutilmoqda</option>
+            <option value="live">Jonli</option>
+            <option value="finished">Yakunlangan</option>
+          </select>
+        </div>
+        <button type="button" class="btn gold" id="addMatchBtn">O'yinni qo'shish</button>
+
+        <hr class="divider">
+
+        <h3>&#128736; Mavjud o'yinlarni boshqarish</h3>
+        <div id="adminMatchesList"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <h3>&#9917; UZ FOOTBALL</h3>
+  <p>&copy; 2026 Barcha huquqlar himoyalangan</p>
+</footer>
+
+<script>
+(function () {
+  var ADMIN_CODE = "0904";
+  var currentUser = "";
+  var currentTypeFilter = "all";
+  var currentStatusFilter = "all";
+  var isAdminUnlocked = false;
+
+  var defaultMatches = [
+    {
+      id: 1,
+      type: "national",
+      tournament: "JCh Saralashi",
+      home: "O'zbekiston",
+      away: "Qatar",
+      homeScore: 2,
+      awayScore: 1,
+      date: "2026-12-05 19:00",
+      stadium: "Bunyodkor stadioni",
+      status: "upcoming"
+    },
+    {
+      id: 2,
+      type: "club",
+      tournament: "Superliga",
+      home: "Paxtakor",
+      away: "Nasaf",
+      homeScore: 1,
+      awayScore: 1,
+      date: "2026-12-01 18:00",
+      stadium: "Paxtakor markaziy",
+      status: "live"
+    },
+    {
+      id: 3,
+      type: "club",
+      tournament: "Chempionlar Ligasi",
+      home: "Real Madrid",
+      away: "Manchester City",
+      homeScore: 3,
+      awayScore: 2,
+      date: "2026-11-28 23:59",
+      stadium: "Santiago Bernabeu",
+      status: "finished"
+    }
+  ];
+
+  var matches = defaultMatches.slice();
+  var predictions = [];
+
+  try {
+    currentUser = localStorage.getItem("uzf_user") || "";
+    var savedMatches = localStorage.getItem("uzf_matches");
+    var savedPreds = localStorage.getItem("uzf_predictions");
+    if (savedMatches) matches = JSON.parse(savedMatches);
+    if (savedPreds) predictions = JSON.parse(savedPreds);
+    document.getElementById("dbStatusBadge").textContent = "\u2705 Mahalliy xotira (LocalStorage) faol";
+  } catch (e) {
+    document.getElementById("dbStatusBadge").textContent = "\u26A0\uFE0F Xotira rejimi faol";
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem("uzf_matches", JSON.stringify(matches));
+      localStorage.setItem("uzf_predictions", JSON.stringify(predictions));
+    } catch (e) {}
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (typeof text === "string") node.textContent = text;
+    return node;
+  }
+
+  function openTab(tabId) {
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.add("hidden");
+    }
+    var activeTab = document.getElementById(tabId);
+    if (activeTab) activeTab.classList.remove("hidden");
+
+    var navButtons = document.querySelectorAll("#mainNav button");
+    for (var j = 0; j < navButtons.length; j++) {
+      if (navButtons[j].getAttribute("data-tab") === tabId) {
+        navButtons[j].classList.add("active");
+      } else {
+        navButtons[j].classList.remove("active");
+      }
+    }
+
+    renderAll();
+  }
+
+  var navBtns = document.querySelectorAll("#mainNav button");
+  for (var n = 0; n < navBtns.length; n++) {
+    navBtns[n].addEventListener("click", function () {
+      openTab(this.getAttribute("data-tab"));
+    });
+  }
+
+  document.getElementById("goCalendarBtn").addEventListener("click", function () {
+    openTab("calendar");
+  });
+
+  var typeBtns = document.querySelectorAll("#typeFilters button");
+  for (var t = 0; t < typeBtns.length; t++) {
+    typeBtns[t].addEventListener("click", function () {
+      currentTypeFilter = this.getAttribute("data-type");
+      for (var k = 0; k < typeBtns.length; k++) {
+        typeBtns[k].classList.remove("active");
+      }
+      this.classList.add("active");
+      renderCalendar();
+    });
+  }
+
+  var stBtns = document.querySelectorAll("#statusFilters button");
+  for (var s = 0; s < stBtns.length; s++) {
+    stBtns[s].addEventListener("click", function () {
+      currentStatusFilter = this.getAttribute("data-status");
+      for (var m = 0; m < stBtns.length; m++) {
+        stBtns[m].classList.remove("active");
+      }
+      this.classList.add("active");
+      renderCalendar();
+    });
+  }
+
+  function getBadgeText(teamName) {
+    return String(teamName || "").trim().slice(0, 2).toUpperCase();
+  }
+
+  function buildMatchCard(match) {
+    var card = el("div", "match-card");
+
+    var top = el("div", "match-top");
+    top.appendChild(el("span", "", "\uD83C\uDFC6 " + match.tournament));
+    top.appendChild(el("span", "", "\uD83D\uDCC5 " + match.date));
+    card.appendChild(top);
+
+    var teams = el("div", "teams");
+
+    var homeTeam = el("div", "team");
+    homeTeam.appendChild(el("div", "team-badge", getBadgeText(match.home)));
+    homeTeam.appendChild(el("span", "", match.home));
+
+    var scoreBox = el("div", "score", match.homeScore + " : " + match.awayScore);
+
+    var awayTeam = el("div", "team");
+    awayTeam.appendChild(el("div", "team-badge", getBadgeText(match.away)));
+    awayTeam.appendChild(el("span", "", match.away));
+
+    teams.appendChild(homeTeam);
+    teams.appendChild(scoreBox);
+    teams.appendChild(awayTeam);
+    card.appendChild(teams);
+
+    var info = el("div", "match-info");
+    info.appendChild(el("span", "", "\uD83C\uDFDF " + match.stadium));
+
+    var stText = "\u2714 Yakunlangan";
+    var stClass = "status";
+    if (match.status === "live") {
+      stText = "\uD83D\uDD34 Jonli";
+      stClass = "status live";
+    } else if (match.status === "upcoming") {
+      stText = "\uD83D\uDD52 Kutilmoqda";
+      stClass = "status upcoming";
+    }
+    info.appendChild(el("span", stClass, stText));
+    card.appendChild(info);
+
+    return card;
+  }
+
+  document.getElementById("loginUserBtn").addEventListener("click", function () {
+    var val = document.getElementById("username").value.trim();
+    if (!val) {
+      alert("Iltimos, ismingizni kiriting!");
+      return;
+    }
+    currentUser = val;
+    try {
+      localStorage.setItem("uzf_user", currentUser);
+    } catch (e) {}
+    renderPredictTab();
+    renderStats();
+  });
+
+  function calculateUserPoints(userName) {
+    var total = 0;
+    for (var i = 0; i < predictions.length; i++) {
+      var p = predictions[i];
+      if (p.user !== userName) continue;
+
+      var match = null;
+      for (var j = 0; j < matches.length; j++) {
+        if (matches[j].id === p.matchId) {
+          match = matches[j];
+          break;
+        }
+      }
+      if (!match || match.status !== "finished") continue;
+
+      var actH = Number(match.homeScore);
+      var actA = Number(match.awayScore);
+
+      if (p.homePred === actH && p.awayPred === actA) {
+        total += 3;
+      } else {
+        var pDiff = p.homePred - p.awayPred;
+        var aDiff = actH - actA;
+        if ((pDiff > 0 && aDiff > 0) || (pDiff < 0 && aDiff < 0) || (pDiff === 0 && aDiff === 0)) {
+          total += 1;
+        }
+      }
+    }
+    return total;
+  }
+
+  document.getElementById("adminLoginBtn").addEventListener("click", function () {
+    var code = document.getElementById("adminCodeInput").value.trim();
+    var msg = document.getElementById("adminMessage");
+    if (code === ADMIN_CODE) {
+      isAdminUnlocked = true;
+      msg.textContent = "\u2705 Admin panel ochildi.";
+      document.getElementById("adminProtectedArea").classList.remove("hidden");
+      document.getElementById("adminLogoutBtn").classList.remove("hidden");
+      renderAdminMatchesList();
+    } else {
+      msg.textContent = "\u274C Kod noto'g'ri! (To'g'ri kod: 0904)";
+    }
+  });
+
+  document.getElementById("adminLogoutBtn").addEventListener("click", function () {
+    isAdminUnlocked = false;
+    document.getElementById("adminCodeInput").value = "";
+    document.getElementById("adminMessage").textContent = "Admin panel yopildi.";
+    document.getElementById("adminProtectedArea").classList.add("hidden");
+    document.getElementById("adminLogoutBtn").classList.add("hidden");
+  });
+
+  document.getElementById("addMatchBtn").addEventListener("click", function () {
+    if (!isAdminUnlocked) {
+      alert("Avval admin kodini kiriting!");
+      return;
+    }
+
+    var tournament = document.getElementById("newTournament").value.trim();
+    var type = document.getElementById("newType").value;
+    var home = document.getElementById("newHome").value.trim();
+    var away = document.getElementById("newAway").value.trim();
+    var date = document.getElementById("newDate").value.trim() || "2026-12-10 20:00";
+    var stadium = document.getElementById("newStadium").value.trim() || "Markaziy stadion";
+    var status = document.getElementById("newStatus").value;
+
+    if (!tournament || !home || !away) {
+      alert("Turnir, mezbon va mehmon jamoa nomini kiriting!");
+      return;
+    }
+
+    var nextId = 1;
+    for (var i = 0; i < matches.length; i++) {
+      if (matches[i].id >= nextId) nextId = matches[i].id + 1;
+    }
+
+    matches.unshift({
+      id: nextId,
+      type: type,
+      tournament: tournament,
+      home: home,
+      away: away,
+      homeScore: 0,
+      awayScore: 0,
+      date: date,
+      stadium: stadium,
+      status: status
+    });
+
+    document.getElementById("newTournament").value = "";
+    document.getElementById("newHome").value = "";
+    document.getElementById("newAway").value = "";
+    document.getElementById("newDate").value = "";
+    document.getElementById("newStadium").value = "";
+
+    saveData();
+    renderAll();
+    alert("Yangi o'yin qo'shildi!");
+  });
+
+  function renderAdminMatchesList() {
+    var list = document.getElementById("adminMatchesList");
+    list.textContent = "";
+
+    if (!matches.length) {
+      list.appendChild(el("p", "note", "Hozircha o'yinlar yo'q."));
+      return;
+    }
+
+    for (var i = 0; i < matches.length; i++) {
+      (function (m) {
+        var card = el("div", "match-card");
+        card.appendChild(el("strong", "", m.home + " - " + m.away + " (" + m.tournament + ")"));
+
+        var grid = el("div", "grid-2");
+        grid.style.marginTop = "10px";
+
+        var hInput = el("input", "input");
+        hInput.type = "number";
+        hInput.min = "0";
+        hInput.value = m.homeScore;
+
+        var aInput = el("input", "input");
+        aInput.type = "number";
+        aInput.min = "0";
+        aInput.value = m.awayScore;
+
+        var stSelect = el("select", "input");
+        var optUp = el("option", "", "Kutilmoqda");
+        optUp.value = "upcoming";
+        var optLive = el("option", "", "Jonli");
+        optLive.value = "live";
+        var optFin = el("option", "", "Yakunlangan");
+        optFin.value = "finished";
+
+        stSelect.appendChild(optUp);
+        stSelect.appendChild(optLive);
+        stSelect.appendChild(optFin);
+        stSelect.value = m.status;
+
+        grid.appendChild(hInput);
+        grid.appendChild(aInput);
+        grid.appendChild(stSelect);
+        card.appendChild(grid);
+
+        var saveBtn = el("button", "btn", "Saqlash");
+        saveBtn.type = "button";
+        saveBtn.addEventListener("click", function () {
+          m.homeScore = parseInt(hInput.value, 10) || 0;
+          m.awayScore = parseInt(aInput.value, 10) || 0;
+          m.status = stSelect.value;
+          saveData();
+          renderAll();
+          alert("O'yin yangilandi!");
+        });
+
+        var delBtn = el("button", "btn red", "O'chirish");
+        delBtn.type = "button";
+        delBtn.addEventListener("click", function () {
+          var filteredM = [];
+          for (var x = 0; x < matches.length; x++) {
+            if (matches[x].id !== m.id) filteredM.push(matches[x]);
+          }
+          matches = filteredM;
+
+          var filteredP = [];
+          for (var y = 0; y < predictions.length; y++) {
+            if (predictions[y].matchId !== m.id) filteredP.push(predictions[y]);
+          }
+          predictions = filteredP;
+
+          saveData();
+          renderAll();
+        });
+
+        card.appendChild(saveBtn);
+        card.appendChild(delBtn);
+        list.appendChild(card);
+      })(matches[i]);
+    }
+  }
+
+  function renderStats() {
+    document.getElementById("totalMatches").textContent = matches.length;
+
+    var unique = {};
+    for (var i = 0; i < predictions.length; i++) {
+      unique[predictions[i].user] = true;
+    }
+    if (currentUser) unique[currentUser] = true;
+    document.getElementById("totalUsers").textContent = Object.keys(unique).length;
+    document.getElementById("totalPredictions").textContent = predictions.length;
+
+    var fin = 0;
+    for (var j = 0; j < matches.length; j++) {
+      if (matches[j].status === "finished") fin++;
+    }
+    document.getElementById("finishedMatches").textContent = fin;
+  }
+
+  function renderHome() {
+    var box = document.getElementById("homeMatches");
+    box.textContent = "";
+    if (!matches.length) {
+      box.appendChild(el("p", "note", "Hozircha o'yinlar yo'q."));
+      return;
+    }
+    var count = matches.length < 2 ? matches.length : 2;
+    for (var i = 0; i < count; i++) {
+      box.appendChild(buildMatchCard(matches[i]));
+    }
+  }
+
+  function renderCalendar() {
+    var box = document.getElementById("calendarList");
+    box.textContent = "";
+    var added = 0;
+
+    for (var i = 0; i < matches.length; i++) {
+      var m = matches[i];
+      var tOk = currentTypeFilter === "all" || m.type === currentTypeFilter;
+      var sOk = currentStatusFilter === "all" || m.status === currentStatusFilter;
+      if (tOk && sOk) {
+        box.appendChild(buildMatchCard(m));
+        added++;
+      }
+    }
+
+    if (added === 0) {
+      box.appendChild(el("p", "note", "Tanlangan filtr bo'yicha o'yin topilmadi."));
+    }
+  }
+
+  function renderPredictTab() {
+    var uInput = document.getElementById("username");
+    var info = document.getElementById("profileInfo");
+    var list = document.getElementById("predictionList");
+
+    info.textContent = "";
+    if (currentUser) {
+      uInput.value = currentUser;
+      var pInfo = el("p", "note", "Foydalanuvchi: " + currentUser + " | Ochkolar: " + calculateUserPoints(currentUser));
+      info.appendChild(pInfo);
+    } else {
+      info.appendChild(el("p", "note", "Bashorat qilish uchun ismingizni kiriting."));
+    }
+
+    list.textContent = "";
+    if (!matches.length) {
+      list.appendChild(el("p", "note", "Hozircha o'yinlar mavjud emas."));
+      return;
+    }
+
+    for (var i = 0; i < matches.length; i++) {
+      (function (m) {
+        var existing = null;
+        for (var j = 0; j < predictions.length; j++) {
+          if (predictions[j].user === currentUser && predictions[j].matchId === m.id) {
+            existing = predictions[j];
+            break;
+          }
+        }
+
+        var card = el("div", "match-card");
+        var top = el("div", "match-top");
+        top.appendChild(el("span", "", m.tournament));
+        top.appendChild(el("span", "", m.home + " vs " + m.away));
+        card.appendChild(top);
+
+        var grid = el("div", "grid-2");
+        var hPred = el("input", "input");
+        hPred.type = "number";
+        hPred.min = "0";
+        hPred.placeholder = m.home + " goli";
+        if (existing) hPred.value = existing.homePred;
+        if (m.status === "finished") hPred.disabled = true;
+
+        var aPred = el("input", "input");
+        aPred.type = "number";
+        aPred.min = "0";
+        aPred.placeholder = m.away + " goli";
+        if (existing) aPred.value = existing.awayPred;
+        if (m.status === "finished") aPred.disabled = true;
+
+        grid.appendChild(hPred);
+        grid.appendChild(aPred);
+        card.appendChild(grid);
+
+        var btn = el("button", "btn", m.status === "finished" ? "O'yin yakunlangan" : "Bashoratni saqlash");
+        btn.type = "button";
+        if (m.status === "finished") {
+          btn.disabled = true;
+        } else {
+          btn.addEventListener("click", function () {
+            if (!currentUser) {
+              alert("Avval ismingizni kiritib tizimga kiring!");
+              return;
+            }
+            var hv = parseInt(hPred.value, 10);
+            var av = parseInt(aPred.value, 10);
+            if (isNaN(hv) || isNaN(av) || hv < 0 || av < 0) {
+              alert("To'g'ri hisob kiriting!");
+              return;
+            }
+            var idx = -1;
+            for (var k = 0; k < predictions.length; k++) {
+              if (predictions[k].user === currentUser && predictions[k].matchId === m.id) {
+                idx = k;
+                break;
+              }
+            }
+            var item = { user: currentUser, matchId: m.id, homePred: hv, awayPred: av };
+            if (idx >= 0) predictions[idx] = item;
+            else predictions.push(item);
+
+            saveData();
+            renderPredictTab();
+            renderRanking();
+            renderStats();
+            alert("Bashoratingiz saqlandi!");
+          });
+        }
+
+        card.appendChild(btn);
+        list.appendChild(card);
+      })(matches[i]);
+    }
+  }
+
+  function renderRanking() {
+    var box = document.getElementById("rankingList");
+    box.textContent = "";
+
+    var map = {};
+    for (var i = 0; i < predictions.length; i++) {
+      map[predictions[i].user] = true;
+    }
+    var users = Object.keys(map);
+    if (!users.length) {
+      box.appendChild(el("p", "note", "Hozircha bashoratlar va reyting mavjud emas."));
+      return;
+    }
+
+    var list = [];
+    for (var j = 0; j < users.length; j++) {
+      list.push({ name: users[j], pts: calculateUserPoints(users[j]) });
+    }
+    list.sort(function (a, b) {
+      return b.pts - a.pts;
+    });
+
+    for (var k = 0; k < list.length; k++) {
+      var row = el("div", "match-card rank-row");
+      row.appendChild(el("span", "", "#" + (k + 1) + " " + list[k].name));
+      row.appendChild(el("span", "status", "\u2B50 " + list[k].pts + " ochko"));
+      box.appendChild(row);
+    }
+  }
+
+  function renderAll() {
+    renderStats();
+    renderHome();
+    renderCalendar();
+    renderPredictTab();
+    renderRanking();
+    if (isAdminUnlocked) {
+      renderAdminMatchesList();
+    }
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
