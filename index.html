@@ -555,3 +555,95 @@ footer h3 {
   <h3>⚽ UZ FOOTBALL</h3>
   <p>© 2026 Barcha huquqlar himoyalangan</p>
 </footer>
+let currentUser = localStorage.getItem("uzf_user") || "";
+let currentTypeFilter = "all";
+let currentStatusFilter = "all";
+let isAdmin = false;
+
+// Boshlang'ich sinov ma'lumotlari (keyin haqiqiy baza bilan almashtirasiz)
+let matches = JSON.parse(localStorage.getItem("uzf_matches")) || [
+  {
+    id: 1,
+    type: "national",
+    tournament: "JCh Saralashi",
+    home: "O'zbekiston",
+    away: "Qatar",
+    homeScore: 2,
+    awayScore: 1,
+    date: "2026-12-05 19:00",
+    stadium: "Bunyodkor stadioni",
+    status: "upcoming"
+  },
+  {
+    id: 2,
+    type: "club",
+    tournament: "Superliga",
+    home: "Paxtakor",
+    away: "Nasaf",
+    homeScore: 1,
+    awayScore: 1,
+    date: "2026-12-01 18:00",
+    stadium: "Paxtakor markaziy",
+    status: "live"
+  },
+  {
+    id: 3,
+    type: "club",
+    tournament: "Chempionlar Ligasi",
+    home: "Real Madrid",
+    away: "Manchester City",
+    homeScore: 3,
+    awayScore: 2,
+    date: "2026-11-28 23:59",
+    stadium: "Santiago Bernabeu",
+    status: "finished"
+  }
+];
+
+let predictions = JSON.parse(localStorage.getItem("uzf_predictions")) || [];
+
+function saveData() {
+  localStorage.setItem("uzf_matches", JSON.stringify(matches));
+  localStorage.setItem("uzf_predictions", JSON.stringify(predictions));
+}
+
+// Baza holati ko'rsatkichi
+document.getElementById("dbStatusBadge").textContent = "✅ Mahalliy xotira (LocalStorage) faol";
+
+// Tablarni almashtirish tugmasi
+function openTab(tabId, btnElement) {
+  document.querySelectorAll(".tab").forEach(tab => tab.classList.add("hidden"));
+  document.getElementById(tabId).classList.remove("hidden");
+
+  document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
+  if (btnElement) {
+    btnElement.classList.add("active");
+  } else {
+    const targetBtn = document.querySelector(`nav button[onclick*="'${tabId}'"]`);
+    if (targetBtn) targetBtn.classList.add("active");
+  }
+
+  renderAll();
+}
+
+// "Barcha o'yinlar ->" tugmasi
+function goCalendar() {
+  const calendarBtn = document.querySelector("nav button[onclick*='calendar']");
+  openTab("calendar", calendarBtn);
+}
+
+// Turnir turi filtri tugmalari (Barchasi / Klublar / Terma jamoalar)
+function setFilter(type, btnElement) {
+  currentTypeFilter = type;
+  btnElement.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btnElement.classList.add("active");
+  renderCalendar();
+}
+
+// O'yin holati filtri tugmalari (Barchasi / Kutilmoqda / Jonli / Yakunlangan)
+function setStatusFilter(status, btnElement) {
+  currentStatusFilter = status;
+  btnElement.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btnElement.classList.add("active");
+  renderCalendar();
+}
